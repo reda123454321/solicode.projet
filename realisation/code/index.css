@@ -49,8 +49,8 @@ body {
 }
 
 .nav a {
-    color: white;
-    text-decoration: none;
+    color: goldenrod;
+    text-decoration: underline;
 }
 
 /* MENU BUTTON */
