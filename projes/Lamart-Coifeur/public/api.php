@@ -328,6 +328,169 @@ try {
         JsonResponse::send(['success' => true]);
     }
 
+
+    // Return only server-calculated slots that satisfy schedule, time-off and booking rules.
+    if ($method === 'GET' && $path === 'availability') {
+        $barberId = filter_var($_GET['barber_id'] ?? null, FILTER_VALIDATE_INT);
+        $serviceId = filter_var($_GET['service_id'] ?? null, FILTER_VALIDATE_INT);
+        $date = (string) ($_GET['date'] ?? '');
+        $parsedDate = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        $dateErrors = DateTimeImmutable::getLastErrors();
+
+        if (!$barberId || !$serviceId || !$parsedDate
+            || ($dateErrors !== false && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0))) {
+            JsonResponse::error('Choose a valid Barber, service and date.', 422);
+        }
+
+        $db = Connection::get();
+        $serviceQuery = $db->prepare(
+            'SELECT duration_minutes, buffer_minutes FROM services WHERE id = :id AND is_active = 1'
+        );
+        $serviceQuery->execute(['id' => $serviceId]);
+        $service = $serviceQuery->fetch(PDO::FETCH_ASSOC);
+        if (!$service || empty($service['duration_minutes'])) {
+            JsonResponse::error('This service is not available for booking.', 404);
+        }
+
+        $weekday = (int) $parsedDate->format('N');
+        $duration = (int) $service['duration_minutes'] + (int) $service['buffer_minutes'];
+        $windows = $db->prepare(
+            'SELECT starts_at, ends_at FROM barber_availability
+             WHERE barber_id = :barber AND weekday = :weekday AND is_available = 1
+             ORDER BY starts_at'
+        );
+        $windows->execute(['barber' => $barberId, 'weekday' => $weekday]);
+
+        $slots = [];
+        foreach ($windows->fetchAll(PDO::FETCH_ASSOC) as $window) {
+            $cursor = new DateTimeImmutable($date . ' ' . $window['starts_at']);
+            $windowEnd = new DateTimeImmutable($date . ' ' . $window['ends_at']);
+
+            while ($cursor->modify('+' . $duration . ' minutes') <= $windowEnd) {
+                $slotEnd = $cursor->modify('+' . $duration . ' minutes');
+                $startValue = $cursor->format('Y-m-d H:i:s');
+                $endValue = $slotEnd->format('Y-m-d H:i:s');
+
+                if ($cursor > new DateTimeImmutable('now')) {
+                    $timeOff = $db->prepare(
+                        'SELECT 1 FROM barber_time_off
+                         WHERE barber_id = :barber AND starts_at < :ends AND ends_at > :starts LIMIT 1'
+                    );
+                    $timeOff->execute(['barber' => $barberId, 'starts' => $startValue, 'ends' => $endValue]);
+
+                    $conflict = $db->prepare(
+                        'SELECT 1 FROM appointments
+                         WHERE barber_id = :barber AND status IN (\'pending\', \'confirmed\')
+                           AND starts_at < :ends AND ends_at > :starts LIMIT 1'
+                    );
+                    $conflict->execute(['barber' => $barberId, 'starts' => $startValue, 'ends' => $endValue]);
+
+                    if (!$timeOff->fetchColumn() && !$conflict->fetchColumn()) {
+                        $slots[] = $cursor->format('H:i');
+                    }
+                }
+
+                $cursor = $cursor->modify('+15 minutes');
+            }
+        }
+
+        JsonResponse::send(['success' => true, 'data' => $slots]);
+    }
+
+    if ($method === 'GET' && preg_match('#^community/posts/(\\d+)/comments$#', $path, $matches)) {
+        $statement = Connection::get()->prepare(
+            'SELECT c.id, c.body, c.created_at, u.full_name AS author_name
+             FROM community_comments c INNER JOIN users u ON u.id = c.author_id
+             INNER JOIN community_posts p ON p.id = c.post_id
+             WHERE c.post_id = :post AND c.status = \'visible\'
+               AND p.status = \'published\' AND p.visibility = \'public\'
+             ORDER BY c.created_at ASC LIMIT 100'
+        );
+        $statement->execute(['post' => (int) $matches[1]]);
+        JsonResponse::send(['success' => true, 'data' => $statement->fetchAll()]);
+    }
+
+    if ($method === 'POST' && preg_match('#^community/posts/(\\d+)/comments$#', $path, $matches)) {
+        $requireCsrf();
+        $client = Auth::requireRole('client');
+        $postId = (int) $matches[1];
+        $body = trim((string) ($input['body'] ?? ''));
+        if ($body === '' || mb_strlen($body) > 2000) {
+            JsonResponse::error('A comment must contain between 1 and 2000 characters.', 422);
+        }
+        $check = Connection::get()->prepare(
+            'SELECT id FROM community_posts WHERE id = :id AND status = \'published\' AND visibility = \'public\''
+        );
+        $check->execute(['id' => $postId]);
+        if (!$check->fetchColumn()) {
+            JsonResponse::error('Post not found.', 404);
+        }
+        $insert = Connection::get()->prepare(
+            'INSERT INTO community_comments (post_id, author_id, body) VALUES (:post, :author, :body)'
+        );
+        $insert->execute(['post' => $postId, 'author' => $client['id'], 'body' => $body]);
+        JsonResponse::send(['success' => true, 'id' => (int) Connection::get()->lastInsertId()], 201);
+    }
+
+    if ($method === 'POST' && preg_match('#^community/posts/(\\d+)/report$#', $path, $matches)) {
+        $requireCsrf();
+        $client = Auth::requireRole('client');
+        $reason = trim((string) ($input['reason'] ?? ''));
+        if ($reason === '' || mb_strlen($reason) > 500) {
+            JsonResponse::error('Please provide a short reason for the report.', 422);
+        }
+        $report = Connection::get()->prepare(
+            'INSERT INTO community_reports (post_id, reporter_id, reason)
+             VALUES (:post, :reporter, :reason)'
+        );
+        $report->execute(['post' => (int) $matches[1], 'reporter' => $client['id'], 'reason' => $reason]);
+        JsonResponse::send(['success' => true, 'message' => 'The report was sent to the moderation team.'], 201);
+    }
+
+    if ($method === 'GET' && $path === 'admin/community/posts') {
+        Auth::requireRole('admin');
+        $statement = Connection::get()->query(
+            'SELECT p.id, p.body, p.status, p.created_at, u.full_name AS author_name
+             FROM community_posts p INNER JOIN users u ON u.id = p.author_id
+             WHERE p.status IN (\'pending\', \'published\')
+             ORDER BY p.created_at DESC LIMIT 100'
+        );
+        JsonResponse::send(['success' => true, 'data' => $statement->fetchAll()]);
+    }
+
+    if ($method === 'PATCH' && preg_match('#^admin/community/posts/(\\d+)/moderation$#', $path, $matches)) {
+        $requireCsrf();
+        $admin = Auth::requireRole('admin');
+        $postId = (int) $matches[1];
+        $status = (string) ($input['status'] ?? '');
+        if (!in_array($status, ['published', 'hidden', 'removed'], true)) {
+            JsonResponse::error('Invalid moderation status.', 422);
+        }
+        $statement = Connection::get()->prepare(
+            'UPDATE community_posts
+             SET status = :status, published_at = CASE WHEN :publish = 1 THEN COALESCE(published_at, NOW()) ELSE published_at END
+             WHERE id = :id'
+        );
+        $statement->execute([
+            'status' => $status,
+            'publish' => $status === 'published' ? 1 : 0,
+            'id' => $postId,
+        ]);
+        if ($statement->rowCount() === 0) {
+            JsonResponse::error('Post not found or no changes were made.', 404);
+        }
+        $audit = Connection::get()->prepare(
+            'INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, metadata)
+             VALUES (:actor, \'community.post_moderated\', \'community_post\', :entity, :metadata)'
+        );
+        $audit->execute([
+            'actor' => $admin['id'],
+            'entity' => (string) $postId,
+            'metadata' => json_encode(['status' => $status], JSON_THROW_ON_ERROR),
+        ]);
+        JsonResponse::send(['success' => true, 'message' => 'Community post moderation updated.']);
+    }
+
     JsonResponse::error('API endpoint not found.', 404);
 } catch (\RuntimeException $exception) {
     JsonResponse::error($exception->getMessage(), 422);
