@@ -24,8 +24,7 @@ $pageDescription = 'A considered grooming experience. Discover the craft, meet t
     <div class="announcement"><span class="announcement-dot"></span><span data-i18n="announcement">A better kind of appointment. A sharper kind of confidence.</span></div>
     <header class="site-header" id="top">
       <a class="brand" href="#top" aria-label="LAMARTI COIFFURE home">
-        <span class="brand-mark" aria-hidden="true">♛</span>
-        <span class="brand-copy"><strong>LAMARTI</strong><small>COIFFURE</small></span>
+        <img class="brand-logo" src="assets/images/lamarti-logo.webp" width="200" height="164" alt="LAMARTI COIFFURE — Style. Élégance. Confiance">
       </a>
       <nav class="desktop-nav" aria-label="Main navigation">
         <a href="#experience" data-i18n="navExperience">The experience</a>
@@ -140,7 +139,7 @@ $pageDescription = 'A considered grooming experience. Discover the craft, meet t
     </main>
 
     <footer class="site-footer">
-      <div class="section-wrap footer-top"><a class="brand footer-brand" href="#top"><span class="brand-mark">♛</span><span class="brand-copy"><strong>LAMARTI</strong><small>COIFFURE</small></span></a><p data-i18n="footerTagline">Style. Élégance. Confiance.</p><a class="back-top" href="#top"><span data-i18n="backTop">Back to top</span> ↑</a></div>
+      <div class="section-wrap footer-top"><a class="brand footer-brand" href="#top"><img class="brand-logo" src="assets/images/lamarti-logo.webp" width="200" height="164" alt="LAMARTI COIFFURE"></a><p data-i18n="footerTagline">Style. Élégance. Confiance.</p><a class="back-top" href="#top"><span data-i18n="backTop">Back to top</span> ↑</a></div>
       <div class="section-wrap footer-bottom"><span>© <?= date('Y') ?> LAMARTI COIFFURE</span><span data-i18n="footerNote">Made with care. Worn with confidence.</span><span>CASABLANCA · MOROCCO</span></div>
     </footer>
   </div>
