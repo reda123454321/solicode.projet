@@ -108,3 +108,167 @@ h1 em,.section-title em{color:#94795b}
  .footer-brand .brand-logo{object-position:left center}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+ 
+/* =========================================================
+   LAMARTI BRAND PALETTE
+   Warm beige surfaces, clean white cards and rich gold accents.
+   Keep the supplied logo image unchanged.
+   ========================================================= */
+:root {
+  --ink: #29231d;
+  --ink-2: #3a3026;
+  --panel: #fffefa;
+  --panel-2: #f2e9dc;
+  --ivory: #29231d;
+  --muted: #74695d;
+  --gold: #c49a45;
+  --gold-bright: #e0b65f;
+  --line: rgba(71, 55, 35, 0.16);
+  color-scheme: light;
+}
+
+html,
+body,
+.site-shell {
+  background: #f5efe5;
+  color: #29231d;
+}
+
+.announcement {
+  background: #eee3d4;
+  color: #665744;
+}
+
+.announcement-dot,
+.booking-status i {
+  background: var(--gold);
+  box-shadow: 0 0 12px rgba(196, 154, 69, 0.25);
+}
+
+.site-header {
+  background: rgba(255, 254, 250, 0.96);
+  border-bottom-color: #e5d9c8;
+}
+
+.desktop-nav a,
+.mobile-menu a {
+  color: #5e5142;
+}
+
+.desktop-nav a:hover,
+.mobile-menu a:hover {
+  color: #a77a27;
+}
+
+.language-switch {
+  border-color: #dfd1bd;
+}
+
+.language-switch button.is-active {
+  background: #f0e4ce;
+  color: #72521c;
+}
+
+.button-gold {
+  background: linear-gradient(125deg, #b9872f, #e2bd70 52%, #bd8d3b);
+  color: #241b10;
+  box-shadow: 0 8px 24px rgba(155, 111, 35, 0.16);
+}
+
+.button-gold:hover {
+  background: linear-gradient(125deg, #c9973d, #f0ce83 52%, #c9973d);
+}
+
+.button-outline {
+  border-color: rgba(181, 133, 48, 0.65);
+  color: #76551f;
+}
+
+h1 em,
+.section-title em,
+.value-icon,
+.service-no,
+.service-arrow,
+.booking-mark {
+  color: #b88732;
+}
+
+.hero-lead,
+.intro-copy p,
+.section-side-copy,
+.craft-copy > p:not(.eyebrow),
+.booking-panel > div > p:not(.eyebrow) {
+  color: #6c6257;
+}
+
+.marquee {
+  background: #e9dece;
+  border-color: #dfd2c0;
+}
+
+.value-card,
+.community-section,
+.booking-panel {
+  background: #fffefa;
+}
+
+.value-card {
+  border-color: #e8ddce;
+}
+
+.services-section,
+.booking-section {
+  background: #f0e7da;
+}
+
+.community-card {
+  background: linear-gradient(145deg, #fffefa, #eee4d6);
+  border-color: #e2d5c3;
+  color: #30271f;
+}
+
+.community-card-accent {
+  background: linear-gradient(145deg, #3a3026, #211b15);
+  color: #fffefa;
+}
+
+.community-card-label,
+.community-card-foot {
+  color: #92713d;
+}
+
+.community-card-accent .community-card-label,
+.community-card-accent .community-card-foot {
+  color: #e5c98f;
+}
+
+.booking-panel {
+  border-color: rgba(196, 154, 69, 0.5);
+  box-shadow: 0 22px 60px rgba(73, 54, 29, 0.07);
+}
+
+.site-footer {
+  background: #29231d;
+  color: #fffefa;
+}
+
+.footer-bottom,
+.site-footer .footer-top > p {
+  color: #e4d6c2;
+}
+
+.footer-brand .brand-logo {
+  filter: none;
+  opacity: 1;
+}
+
+.skip-link {
+  background: #c49a45;
+  color: #241b10;
+}
+
+::selection {
+  background: #e5c98f;
+  color: #29231d;
+}
