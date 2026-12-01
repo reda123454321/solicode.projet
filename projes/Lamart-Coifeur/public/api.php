@@ -174,7 +174,14 @@ try {
             JsonResponse::error('Only a super-admin can manage Admin access.', 403);
         }
         $statement = Connection::get()->query(
-            "SELECT id, full_name, email, is_super_admin FROM users WHERE role = 'admin' ORDER BY id"
+            "SELECT u.id, u.full_name, u.email, u.is_super_admin,
+                    GROUP_CONCAT(p.permission_key ORDER BY p.permission_key) AS permissions
+             FROM users u
+             LEFT JOIN admin_user_permissions up ON up.user_id = u.id
+             LEFT JOIN admin_permissions p ON p.id = up.permission_id
+             WHERE u.role = 'admin'
+             GROUP BY u.id, u.full_name, u.email, u.is_super_admin
+             ORDER BY u.id"
         );
         JsonResponse::send(['success' => true, 'data' => $statement->fetchAll()]);
     }
