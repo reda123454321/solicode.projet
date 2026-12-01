@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Lamarti\\Database;
+namespace Lamarti\Database;
 
 use PDO;
 use PDOException;
