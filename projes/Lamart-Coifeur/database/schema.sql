@@ -223,3 +223,13 @@ CREATE TABLE password_reset_tokens (
   CONSTRAINT fk_reset_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   INDEX idx_reset_expiry (expires_at)
 ) ENGINE=InnoDB;
+
+ALTER TABLE community_posts ADD COLUMN share_count INT UNSIGNED NOT NULL DEFAULT 0;
+
+CREATE TABLE community_post_media (
+  post_id BIGINT UNSIGNED NOT NULL,
+  media_id BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (post_id, media_id),
+  CONSTRAINT fk_post_media_post FOREIGN KEY (post_id) REFERENCES community_posts(id) ON DELETE CASCADE,
+  CONSTRAINT fk_post_media_media FOREIGN KEY (media_id) REFERENCES media_items(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
