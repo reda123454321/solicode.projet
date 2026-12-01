@@ -274,6 +274,18 @@ CREATE TABLE IF NOT EXISTS admin_mfa (
     CONSTRAINT fk_admin_mfa_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+
+-- Hashed identifiers only; used to slow repeated password guessing attempts.
+CREATE TABLE IF NOT EXISTS auth_login_attempts (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    email_hash CHAR(64) NOT NULL,
+    ip_hash CHAR(64) NOT NULL,
+    was_successful TINYINT(1) NOT NULL DEFAULT 0,
+    attempted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_login_attempt_rate (email_hash, ip_hash, was_successful, attempted_at)
+) ENGINE=InnoDB;
+
 -- Append-only security and administrative audit events.
 CREATE TABLE IF NOT EXISTS audit_logs (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
