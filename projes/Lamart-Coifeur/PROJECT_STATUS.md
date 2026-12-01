@@ -43,9 +43,9 @@
 
 ## Next tasks
 
-1. Run the public preview in XAMPP and refine any visual issues; runtime verification has not yet been possible from this environment.
-2. Add the supplied logo asset.
-3. Complete backend architecture and environment configuration.
+1. Verify the updated public preview in XAMPP on desktop and mobile.
+2. Confirm the committed logo rendition matches the latest owner-supplied image; preserve the original artwork.
+3. Begin backend foundation: environment loading, PDO connection, secure sessions and CSRF utilities.
 4. Implement authentication and role/permission model before protected dashboards.
 5. Build the Admin foundation, then core services/Barber data and booking integrity.
 
