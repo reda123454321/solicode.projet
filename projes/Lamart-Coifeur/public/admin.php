@@ -71,6 +71,26 @@ $csrfToken = Csrf::token();
                     <button class="button button-gold" type="submit">Save Barber</button>
                 </form>
                 <p class="form-feedback" id="barber-feedback" role="status"></p>
+                <hr class="app-divider">
+                <p class="eyebrow">WORKING HOURS</p>
+                <form class="app-form" id="availability-form">
+                    <label>Barber profile ID<input name="barber_id" type="number" min="1" required></label>
+                    <label>Weekday<select name="weekday" required><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="7">Sunday</option></select></label>
+                    <label>Starts at<input name="starts_at" type="time" required></label>
+                    <label>Ends at<input name="ends_at" type="time" required></label>
+                    <button class="button button-gold" type="submit">Add working hours</button>
+                </form>
+                <p class="form-feedback" id="availability-feedback" role="status"></p>
+                <hr class="app-divider">
+                <p class="eyebrow">TIME OFF</p>
+                <form class="app-form" id="timeoff-form">
+                    <label>Barber profile ID<input name="barber_id" type="number" min="1" required></label>
+                    <label>Starts at<input name="starts_at" type="datetime-local" required></label>
+                    <label>Ends at<input name="ends_at" type="datetime-local" required></label>
+                    <label>Reason (optional)<input name="reason" maxlength="255"></label>
+                    <button class="button button-gold" type="submit">Save time off</button>
+                </form>
+                <p class="form-feedback" id="timeoff-feedback" role="status"></p>
             </section>
         </div>
         <section class="app-card">
