@@ -1,0 +1,24 @@
+name: LAMARTI rebuild checks
+
+on:
+  push:
+    branches:
+      - feature/lamarti-rebuild
+  pull_request:
+    branches:
+      - feature/lamarti-rebuild
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+      - name: Check PHP syntax
+        run: |
+          find projes/Lamart-Coifeur/app projes/Lamart-Coifeur/public -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Check JavaScript syntax
+        run: node --check projes/Lamart-Coifeur/public/assets/js/app.js

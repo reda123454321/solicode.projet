@@ -1,0 +1,81 @@
+name: LAMARTI COIFFURE CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+    paths:
+      - "projes/Lamart-Coifeur/**"
+      - ".github/workflows/lamarti-ci.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "projes/Lamart-Coifeur/**"
+      - ".github/workflows/lamarti-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate PHP, JavaScript and frontend structure
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: lamarti_coiffure
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    defaults:
+      run:
+        working-directory: projes/Lamart-Coifeur
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          coverage: none
+          extensions: pdo_mysql, mbstring, fileinfo, sodium
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: PHP syntax
+        run: |
+          find . -type f -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+
+      - name: Import MySQL schema
+        env:
+          MYSQL_PWD: root
+        run: mysql --host=127.0.0.1 --user=root < database/schema.sql
+
+      - name: JavaScript, security and database integration checks
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_NAME: lamarti_coiffure
+          DB_USER: root
+          DB_PASS: root
+          APP_ENV: local
+          APP_KEY: 0123456789abcdef0123456789abcdef
+        run: |
+          find public/assets/js -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+          node tests/smoke-check.mjs
+          php -d zend.assertions=1 -d assert.exception=1 tests/security-smoke.php
+          php tests/totp-smoke.php
+          php tests/database-smoke.php

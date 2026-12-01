@@ -1,7 +1,7 @@
 # LAMARTI COIFFURE --- Project Roadmap
 
 **Document:** Project execution roadmap\
-**Status:** Requirements approved --- implementation not started\
+**Status:** Phase 2 public frontend foundation in progress (START received 2026-12-01)\
 **Version:** 1.0\
 **Date:** 2026-12-01
 
@@ -22,9 +22,7 @@ The product must prioritize:
 -   Accessibility, multilingual support, and responsive behavior.
 -   A stable architecture that can scale without unnecessary complexity.
 
-**Important:** Do not start implementation until the project owner
-explicitly says **START**. Until then, planning and requirements
-clarification only.
+**Important:** The owner explicitly authorized implementation with **START** on 2026-12-01. Continue in small, verifiable phases.
 
 ------------------------------------------------------------------------
 
@@ -79,7 +77,7 @@ clarification only.
 
 ### Phase 0 --- Repository and environment discovery
 
-**Start this phase only after the owner says START.**
+**Completed for the initial implementation slice after START was received.**
 
 1.  Inspect the existing repository before changing anything.
 2.  Identify the current framework, language, package manager, build
@@ -413,8 +411,7 @@ When the owner sends **START**:
 8.  Keep the owner informed with concise progress, tests, blockers, and
     completed deliverables.
 
-**Current checkpoint:** Requirements approved; planning documents
-prepared; coding has not started.
+**Current checkpoint:** Phase 2 public frontend foundation created on branch `feature/lamarti-foundation`; see `PROJECT_STATUS.md`.
 
 ---
 
