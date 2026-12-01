@@ -675,3 +675,15 @@ td {
     grid-template-columns: 1fr;
   }
 }
+
+.consent-label {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 10px !important;
+  font-weight: 400 !important;
+}
+.consent-label input {
+  width: 17px;
+  min-height: 17px;
+  margin-top: 2px;
+}
