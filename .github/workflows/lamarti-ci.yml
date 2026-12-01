@@ -45,6 +45,7 @@ jobs:
         run: |
           php -l public/index.php
           php -l app/bootstrap.php
+          find app -type f -name '*.php' -print0 | xargs -0 -n1 php -l
 
       - name: JavaScript syntax and frontend smoke checks
         run: |
