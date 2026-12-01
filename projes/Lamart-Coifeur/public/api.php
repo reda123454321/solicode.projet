@@ -76,6 +76,90 @@ try {
         $stmt->execute([(int)$user['id'],$body]);
         respond(['ok'=>true,'message'=>'Your post was submitted for Admin moderation.']);
     }
+    if (str_starts_with($action, 'admin_')) {
+        $admin = require_role('admin');
+        if ($action === 'admin_create_service') {
+            $nameFr = trim((string)($_POST['name_fr'] ?? ''));
+            $nameEn = trim((string)($_POST['name_en'] ?? ''));
+            $nameAr = trim((string)($_POST['name_ar'] ?? ''));
+            $descriptionFr = trim((string)($_POST['description_fr'] ?? ''));
+            $price = filter_var($_POST['price'] ?? null, FILTER_VALIDATE_FLOAT);
+            $duration = filter_var($_POST['duration_minutes'] ?? null, FILTER_VALIDATE_INT);
+            if ($nameFr==='' || $nameEn==='' || $nameAr==='' || $price===false || $price<0 || $duration===false || $duration<5 || $duration>600) {
+                respond(['ok'=>false,'message'=>'Complete all service names and enter a valid price and duration.'],422);
+            }
+            $stmt=db()->prepare('INSERT INTO services (name_en,name_fr,name_ar,description_fr,price,duration_minutes,is_active) VALUES (?,?,?,?,?,?,1)');
+            $stmt->execute([$nameEn,$nameFr,$nameAr,$descriptionFr,$price,$duration]);
+            audit('service.created','service',(int)db()->lastInsertId());
+            respond(['ok'=>true,'message'=>'Service created.']);
+        }
+        if ($action === 'admin_create_barber') {
+            $name=trim((string)($_POST['full_name'] ?? ''));
+            $email=strtolower(trim((string)($_POST['email'] ?? '')));
+            $bio=trim((string)($_POST['bio'] ?? ''));
+            $weekday=filter_var($_POST['weekday'] ?? null,FILTER_VALIDATE_INT);
+            $start=trim((string)($_POST['starts_at'] ?? ''));
+            $end=trim((string)($_POST['ends_at'] ?? ''));
+            if (mb_strlen($name)<2 || !filter_var($email,FILTER_VALIDATE_EMAIL) || $weekday===false || $weekday<0 || $weekday>6 || !preg_match('/^([01]\\d|2[0-3]):[0-5]\\d$/',$start) || !preg_match('/^([01]\\d|2[0-3]):[0-5]\\d$/',$end) || $start >= $end) {
+                respond(['ok'=>false,'message'=>'Enter a valid Barber name, email and weekly working hours.'],422);
+            }
+            $pdo=db();
+            $pdo->beginTransaction();
+            $stmt=$pdo->prepare("INSERT INTO users (role,full_name,email,password_hash,preferred_language) VALUES ('barber',?,?,?,'fr')");
+            $stmt->execute([$name,$email,password_hash(bin2hex(random_bytes(32)),PASSWORD_ARGON2ID)]);
+            $barberId=(int)$pdo->lastInsertId();
+            $profile=$pdo->prepare('INSERT INTO barber_profiles (user_id,display_name,bio) VALUES (?,?,?)');
+            $profile->execute([$barberId,$name,$bio]);
+            $hours=$pdo->prepare('INSERT INTO barber_hours (barber_user_id,weekday,starts_at,ends_at) VALUES (?,?,?,?)');
+            $hours->execute([$barberId,$weekday,$start.':00',$end.':00']);
+            $pdo->commit();
+            audit('barber.created','barber',$barberId);
+            respond(['ok'=>true,'message'=>'Barber profile and first weekly schedule created.']);
+        }
+        if ($action === 'admin_appointment_status') {
+            $id=(int)($_POST['appointment_id'] ?? 0);
+            $status=(string)($_POST['status'] ?? '');
+            $allowed=['confirmed','completed','cancelled','no_show'];
+            if ($id<1 || !in_array($status,$allowed,true)) respond(['ok'=>false,'message'=>'Invalid appointment update.'],422);
+            $pdo=db();
+            $pdo->beginTransaction();
+            $q=$pdo->prepare('SELECT status FROM appointments WHERE id=? FOR UPDATE');
+            $q->execute([$id]);
+            $row=$q->fetch();
+            if (!$row) { $pdo->rollBack(); respond(['ok'=>false,'message'=>'Appointment not found.'],404); }
+            $oldStatus=$row['status'];
+            if ($oldStatus==='cancelled' || $oldStatus==='completed' || $oldStatus==='no_show') {
+                $pdo->rollBack();
+                respond(['ok'=>false,'message'=>'This appointment is already closed.'],409);
+            }
+            $u=$pdo->prepare('UPDATE appointments SET status=? WHERE id=?');
+            $u->execute([$status,$id]);
+            $h=$pdo->prepare('INSERT INTO appointment_status_history (appointment_id,changed_by,old_status,new_status) VALUES (?,?,?,?)');
+            $h->execute([$id,(int)$admin['id'],$oldStatus,$status]);
+            $pdo->commit();
+            audit('appointment.status_changed','appointment',$id);
+            respond(['ok'=>true,'message'=>'Appointment status updated.']);
+        }
+        if ($action === 'admin_moderate_post') {
+            $id=(int)($_POST['post_id'] ?? 0);
+            $status=(string)($_POST['status'] ?? '');
+            if ($id<1 || !in_array($status,['published','hidden','removed'],true)) respond(['ok'=>false,'message'=>'Invalid moderation action.'],422);
+            $stmt=db()->prepare('UPDATE community_posts SET status=? WHERE id=?');
+            $stmt->execute([$status,$id]);
+            if (!$stmt->rowCount()) respond(['ok'=>false,'message'=>'Post not found or unchanged.'],404);
+            audit('community.post_moderated','community_post',$id);
+            respond(['ok'=>true,'message'=>'Community post moderation saved.']);
+        }
+        if ($action === 'admin_contact_status') {
+            $id=(int)($_POST['message_id'] ?? 0);
+            $status=(string)($_POST['status'] ?? '');
+            if ($id<1 || !in_array($status,['read','closed'],true)) respond(['ok'=>false,'message'=>'Invalid contact status.'],422);
+            $stmt=db()->prepare('UPDATE contact_messages SET status=? WHERE id=?');
+            $stmt->execute([$status,$id]);
+            audit('contact.status_changed','contact_message',$id);
+            respond(['ok'=>true,'message'=>'Contact message status updated.']);
+        }
+    }
     respond(['ok'=>false,'message'=>'Unknown action.'],404);
 } catch (PDOException $error) {
     if ($error->getCode()==='23000') respond(['ok'=>false,'message'=>'This email is already registered or the requested record conflicts.'],409);
