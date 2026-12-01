@@ -45,4 +45,5 @@ $statement->execute([
     'super_admin' => $isFirstAdmin ? 1 : 0,
 ]);
 
-fwrite(STDOUT, "Admin account created. Configure MFA before production use.\n");
+fwrite(STDOUT, $isFirstAdmin ? "First Admin created as super-admin.\n" : "Admin account created with no permissions; a super-admin must grant access.\n");
+fwrite(STDOUT, "Enroll MFA before signing in.\n");
