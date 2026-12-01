@@ -518,3 +518,78 @@ td {
     animation-iteration-count: 1 !important;
   }
 }
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+  padding-bottom: 35px;
+}
+.admin-panel {
+  padding: 28px;
+  border: 1px solid var(--line);
+  background: var(--ivory);
+}
+.admin-panel h2,
+.admin-section h2 {
+  margin-top: 0;
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 500;
+}
+.compact-form {
+  width: 100%;
+  padding: 20px;
+  box-shadow: none;
+}
+.admin-section {
+  padding-top: 30px;
+  padding-bottom: 45px;
+}
+.admin-list {
+  display: grid;
+  gap: 10px;
+}
+.admin-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.admin-row p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.inline-admin-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.inline-admin-form select {
+  min-height: 40px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  background: white;
+}
+.inline-admin-form .btn {
+  min-height: 40px;
+  padding: 8px 13px;
+}
+.inline-admin-form .form-result {
+  flex-basis: 100%;
+}
+@media (max-width: 800px) {
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+  .admin-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
