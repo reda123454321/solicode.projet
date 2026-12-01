@@ -19,3 +19,92 @@ html[lang=ar] body{font-family:'Noto Sans Arabic',var(--sans)}
 .art-halo{animation:halo-breathe 6s ease-in-out infinite}
 @keyframes halo-breathe{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.marquee-track,.orbit-one,.orbit-two,.art-halo{animation:none}}
+
+
+/* LAMARTI visual refresh — warm beige, white and restrained black */
+:root{
+  --ink:#24211e;--ink-2:#302b26;--panel:#fffefa;--panel-2:#f4eee5;
+  --ivory:#28231e;--muted:#766d63;--gold:#b69a78;--gold-bright:#8c7051;
+  --line:rgba(48,39,30,.13);--serif:"Playfair Display",Georgia,serif;
+  --sans:"DM Sans",Arial,sans-serif;color-scheme:light;
+}
+html,body{background:#f7f3ed;color:#28231e}
+body:before{display:none}
+.site-shell{background:#f7f3ed}
+.announcement{background:#eee7dc;color:#665b4e}
+.announcement-dot,.booking-status i{background:#9d8262;box-shadow:none}
+.site-header{background:rgba(255,254,250,.94);border-bottom:1px solid #e6ded3;backdrop-filter:blur(18px)}
+.brand{min-width:160px}
+.brand-logo{display:block;width:clamp(112px,13vw,158px);height:70px;max-width:100%;object-fit:contain;object-position:left center}
+.desktop-nav a,.mobile-menu a{color:#62594f}
+.desktop-nav a:hover,.mobile-menu a:hover{color:#9a7957}
+.language-switch{border-color:#ded5c9}
+.language-switch button{color:#766d63}
+.language-switch button.is-active{background:#e9dfd2;color:#4d4032}
+.button-gold{background:#28231e;color:#fffaf2;box-shadow:none}
+.button-gold:hover{background:#514538}
+.button-outline{border-color:#b7a38a;color:#544635}
+.button-outline:hover{border-color:#8d7458;background:#eae1d6}
+.hero{min-height:620px}
+.hero-art{filter:saturate(.35)}
+.art-orbit{border-color:#9e84604a}
+.orbit-two{border-color:#9e846033}
+.art-halo{background:radial-gradient(circle,#c9b59b42 0,transparent 68%)}
+.art-disc{background:radial-gradient(circle at 35% 25%,#fffdf8,#e8dfd2 68%,#d4c5b2);box-shadow:0 35px 75px #6c584126,inset 0 0 0 1px #fff9}
+.art-crown,.art-monogram{color:#5c4935}
+.art-caption{color:#76634e}
+.floating-note{background:#fffdf8;color:#4c4034;border-color:#e7ded2;box-shadow:0 12px 32px #3b2c1b12}
+.floating-note small{color:#786c5d}
+.hero-lead,.intro-copy,.section-side-copy,.craft-copy>p:not(.eyebrow),.booking-panel>div>p:not(.eyebrow){color:#6d645a}
+h1 em,.section-title em{color:#94795b}
+.hero-proof{color:#7b7167}
+.proof-rule{background:#b7a38a}
+.marquee{background:#e9e0d5;color:#514638;border-block:1px solid #ded4c7}
+.marquee i{color:#9a8060}
+.section-kicker{color:#75695c}
+.kicker-line{background:#d2c6b8}
+.value-card{background:#fffefa;border:1px solid #e9e1d7}
+.value-number{color:#9a8874}
+.value-icon{color:#9a8060}
+.value-card p,.service-row p{color:#776d62}
+.services-section{background:#eee7dd}
+.service-row{border-color:#d8cdbf}
+.service-no,.service-arrow{color:#9a8060}
+.catalog-note{color:#7c7165}
+.craft-frame{background:linear-gradient(145deg,#e8dfd3,#fdfbf7);border-color:#d7cabb}
+.craft-frame-inner{border-color:#b9a58d}
+.craft-big-letter{color:#c6b49e}
+.craft-stamp,.craft-bottomline,.craft-side-label{color:#79664f}
+.community-section{background:#fffefa}
+.community-card{background:#eee7dd;color:#302820;border:1px solid #e2d8ca}
+.community-card-small{background:#e5dbce}
+.community-card-accent{background:#29241f;color:#fffaf2}
+.community-card-label,.community-card-foot{color:#83715d}
+.community-card-accent .community-card-label,.community-card-accent .community-card-foot{color:#d6c4ad}
+.community-symbol{color:#9b8060}
+.booking-section{background:#eee7dd}
+.booking-panel{background:#fffefa;border:1px solid #e4dbcf;color:#29231e}
+.booking-status{color:#796c5e}
+.booking-mark{color:#bca78e}
+.booking-action small{color:#786e63}
+.site-footer{background:#26221e;color:#f7f1e8}
+.footer-brand .brand-logo{object-position:left center;filter:brightness(0) invert(1);opacity:.95}
+.site-footer .footer-top p,.footer-bottom{color:#c9beb1}
+.back-top{color:#f1e8dc}
+.history-back{color:#655b50}
+.mobile-menu{background:#fffefa;border-bottom-color:#e6ded3;box-shadow:0 18px 30px #30251a12}
+.skip-link{background:#29231e;color:white}
+::selection{background:#d9c8b2;color:#29231e}
+[dir=rtl] .brand-logo{object-position:right center}
+@media(max-width:760px){
+ .site-header{padding-inline:22px}
+ .brand{min-width:0}
+ .brand-logo{width:116px;height:58px;object-position:left center}
+ .hero{min-height:unset;padding-top:55px;padding-bottom:60px}
+ .hero-art{height:390px}
+ .art-disc{transform:scale(.82)}
+ .art-orbit{transform:scale(.82) rotateX(67deg) rotateZ(-24deg)}
+ .orbit-two{transform:scale(.82) rotateY(67deg) rotateZ(25deg)}
+ .footer-brand .brand-logo{object-position:left center}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
