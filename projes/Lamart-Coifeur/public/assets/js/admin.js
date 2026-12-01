@@ -1,0 +1,141 @@
+/* LAMARTI Admin dashboard interactions. Server-side RBAC remains authoritative. */
+(() => {
+    'use strict';
+
+    const csrfToken = window.LAMARTI_CSRF || '';
+    const api = async (route, options = {}) => {
+        const response = await fetch('api.php?route=' + encodeURIComponent(route), {
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': csrfToken,
+                ...(options.headers || {})
+            },
+            ...options
+        });
+        const result = await response.json();
+        if (!response.ok || result.success === false) {
+            throw new Error(result.message || 'The request could not be completed.');
+        }
+        return result;
+    };
+
+    const feedback = (id, message, isError = false) => {
+        const element = document.getElementById(id);
+        if (!element) return;
+        element.textContent = message;
+        element.classList.toggle('is-error', isError);
+    };
+
+    const loadOverview = async () => {
+        const result = await api('admin/overview');
+        const values = [
+            ['Clients', result.data.clients],
+            ['Active Barbers', result.data.barbers],
+            ['Active services', result.data.services],
+            ['Pending appointments', result.data.pending_appointments]
+        ];
+        const container = document.querySelector('#admin-stats');
+        container.replaceChildren();
+        values.forEach(([label, value]) => {
+            const card = document.createElement('article');
+            card.className = 'app-card';
+            const caption = document.createElement('span');
+            caption.textContent = label;
+            const number = document.createElement('strong');
+            number.textContent = value;
+            card.append(caption, number);
+            container.append(card);
+        });
+    };
+
+    const loadAppointments = async () => {
+        const result = await api('admin/appointments');
+        const body = document.querySelector('#admin-appointments');
+        body.replaceChildren();
+        if (!result.data.length) {
+            const row = document.createElement('tr');
+            const cell = document.createElement('td');
+            cell.colSpan = 6;
+            cell.textContent = 'No appointments have been submitted.';
+            row.append(cell);
+            body.append(row);
+            return;
+        }
+
+        result.data.forEach((appointment) => {
+            const row = document.createElement('tr');
+            [appointment.client_name, appointment.service_name, appointment.barber_name, appointment.starts_at].forEach((value) => {
+                const cell = document.createElement('td');
+                cell.textContent = value;
+                row.append(cell);
+            });
+
+            const statusCell = document.createElement('td');
+            statusCell.textContent = appointment.status.replace('_', ' ');
+            row.append(statusCell);
+
+            const actionCell = document.createElement('td');
+            const select = document.createElement('select');
+            ['pending', 'confirmed', 'completed', 'cancelled', 'no_show'].forEach((status) => {
+                const option = document.createElement('option');
+                option.value = status;
+                option.textContent = status.replace('_', ' ');
+                option.selected = status === appointment.status;
+                select.append(option);
+            });
+            select.addEventListener('change', async () => {
+                try {
+                    await api('admin/appointments/' + appointment.id + '/status', {
+                        method: 'PATCH',
+                        body: JSON.stringify({ status: select.value })
+                    });
+                    await loadAppointments();
+                    await loadOverview();
+                } catch (error) {
+                    window.alert(error.message);
+                }
+            });
+            actionCell.append(select);
+            row.append(actionCell);
+            body.append(row);
+        });
+    };
+
+    const bindCreateForm = (formId, route, feedbackId, successMessage) => {
+        const form = document.getElementById(formId);
+        form?.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const button = form.querySelector('button[type="submit"]');
+            const payload = Object.fromEntries(new FormData(form).entries());
+            payload.is_active = form.querySelector('[name="is_active"]')?.checked ? 1 : 0;
+            button.disabled = true;
+            try {
+                await api(route, { method: 'POST', body: JSON.stringify(payload) });
+                feedback(feedbackId, successMessage);
+                form.reset();
+                await loadOverview();
+            } catch (error) {
+                feedback(feedbackId, error.message, true);
+            } finally {
+                button.disabled = false;
+            }
+        });
+    };
+
+    document.querySelector('#logout-button')?.addEventListener('click', async () => {
+        try {
+            await api('auth/logout', { method: 'POST', body: '{}' });
+            window.location.href = 'account.php';
+        } catch (error) {
+            window.alert(error.message);
+        }
+    });
+
+    bindCreateForm('service-form', 'admin/services', 'service-feedback', 'Service saved.');
+    bindCreateForm('barber-form', 'admin/barbers', 'barber-feedback', 'Barber profile saved.');
+
+    Promise.all([loadOverview(), loadAppointments()]).catch((error) => {
+        window.alert(error.message);
+    });
+})();
