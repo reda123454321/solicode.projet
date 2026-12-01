@@ -71,6 +71,14 @@ php bin/setup-admin-mfa.php admin@example.com
 
 The first Admin created through the CLI is the initial super-admin. The setup command prints a TOTP secret and provisioning URI. Add it to an authenticator app and keep the secret private. The same APP_KEY must remain available in the local `.env`.
 
+The first Admin is the super-admin. Additional Admin accounts start with no permissions. A super-admin can grant a least-privilege permission from the project root:
+
+```bash
+php bin/grant-admin-permission.php superadmin@example.com staff@example.com appointments.view
+```
+
+Available keys include `dashboard.view`, `appointments.view`, `appointments.manage`, `services.manage`, `barbers.manage`, `community.moderate` and `media.manage`.
+
 ## 6. Open the application
 
 - Public website: `http://localhost/solicode.projet/projes/Lamart-Coifeur/public/`
