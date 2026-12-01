@@ -11,7 +11,9 @@
 - Existing SOLICODE projects left untouched.
 - Initial XAMPP-compatible PHP/MySQL/vanilla frontend baseline documented.
 - Premium responsive landing page implemented.
-- Black / ivory / gold visual system with editorial typography.
+- Warm beige / white / rich gold visual system with editorial typography.
+- Refined brand palette tokens and contrast across navigation, buttons, cards, booking panel and footer.
+- Added learning-oriented comments to frontend JavaScript and PHP bootstrap sections.
 - Responsive desktop/mobile navigation with three-line hamburger and history-aware Back control.
 - EN / FR / AR language switching and RTL direction.
 - Scroll reveal, animated CSS 3D orbits, pointer tilt, moving brand marquee and reduced-motion support.
