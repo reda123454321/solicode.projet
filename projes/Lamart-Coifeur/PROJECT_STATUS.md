@@ -44,4 +44,4 @@ Follow [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md). Do not use production custome
 
 ## Verification
 
-GitHub Actions has passed the earlier PHP/JavaScript syntax and smoke-test runs. The latest commits are being checked continuously. XAMPP, MySQL import and browser behavior still require local verification; no local server is controlled by this repository integration.
+GitHub Actions passed PHP and JavaScript syntax checks, frontend/security smoke tests and the RFC 6238 TOTP/encrypted-secret tests on the latest implementation commit. XAMPP, MySQL import and browser behavior still require local verification; no local server is controlled by this repository integration.
