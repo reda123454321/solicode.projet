@@ -32,14 +32,17 @@ if (strlen($password) < 12) {
 }
 
 $algorithm = defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_DEFAULT;
+$adminCount = (int) Connection::get()->query("SELECT COUNT(*) FROM users WHERE role = 'admin'")->fetchColumn();
+$isFirstAdmin = $adminCount === 0;
 $statement = Connection::get()->prepare(
     'INSERT INTO users (full_name, email, password_hash, role, status, is_super_admin)
-     VALUES (:name, :email, :hash, \'admin\', \'active\', 1)'
+     VALUES (:name, :email, :hash, \'admin\', \'active\', :super_admin)'
 );
 $statement->execute([
     'name' => $name,
     'email' => $email,
     'hash' => password_hash($password, $algorithm),
+    'super_admin' => $isFirstAdmin ? 1 : 0,
 ]);
 
 fwrite(STDOUT, "Admin account created. Configure MFA before production use.\n");
