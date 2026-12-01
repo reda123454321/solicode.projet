@@ -14,6 +14,8 @@
 - [x] Arabic language selection sets document direction to RTL.
 - [x] Mobile hamburger exposes and updates `aria-expanded`.
 - [x] Back control follows browser history and is disabled when no prior history entry exists.
+- [x] Skip-to-content link and visible keyboard focus styles are present.
+- [x] Ambient 3D orbit/halo and marquee animations are disabled for reduced-motion users.
 - [x] Supplied logo asset is committed and used in header/footer.
 - [x] Database schema contains a cash-at-shop payment method and no card/payment-token fields.
 
