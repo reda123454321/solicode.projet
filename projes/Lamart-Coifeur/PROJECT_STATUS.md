@@ -27,7 +27,8 @@
 
 ## Not yet implemented
 
-- Authentication, registration, secure sessions, password reset and Admin MFA.
+- Authentication flows, registration policy, password reset and Admin MFA.
+- Live database connection and schema import in the owner's XAMPP environment.
 - Real database connection and migrations.
 - Client and Admin dashboards / server-side RBAC.
 - Barber and service management.
