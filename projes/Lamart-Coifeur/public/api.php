@@ -115,6 +115,28 @@ try {
         $id=create_booking((int)$user['id'],(int)($_POST['barber_id'] ?? 0),(int)($_POST['service_id'] ?? 0),(string)($_POST['starts_at'] ?? ''),trim((string)($_POST['note'] ?? '')));
         respond(['ok'=>true,'message'=>'Booking request submitted. Payment is cash at the shop.','booking_id'=>$id]);
     }
+    if ($action === 'booking_cancel') {
+        $user=require_login();
+        if ($user['role']!=='client') respond(['ok'=>false,'message'=>'Only Clients can cancel their own requests.'],403);
+        $id=(int)($_POST['appointment_id'] ?? 0);
+        $pdo=db();
+        $pdo->beginTransaction();
+        $q=$pdo->prepare('SELECT status FROM appointments WHERE id=? AND client_user_id=? FOR UPDATE');
+        $q->execute([$id,(int)$user['id']]);
+        $row=$q->fetch();
+        if (!$row) { $pdo->rollBack(); respond(['ok'=>false,'message'=>'Appointment not found.'],404); }
+        if ($row['status']!=='pending') { $pdo->rollBack(); respond(['ok'=>false,'message'=>'Only pending appointment requests can be cancelled here. Contact the shop for confirmed appointments.'],409); }
+        $u=$pdo->prepare("UPDATE appointments SET status='cancelled' WHERE id=?");
+        $u->execute([$id]);
+        $h=$pdo->prepare("INSERT INTO appointment_status_history (appointment_id,changed_by,old_status,new_status) VALUES (?,?, 'pending','cancelled')");
+        $h->execute([$id,(int)$user['id']]);
+        $message='Your appointment request has been cancelled.';
+        $notice=$pdo->prepare('INSERT IGNORE INTO notifications (user_id,channel,event_key,subject,body,dedupe_key) VALUES (?,?,?,?,?,?)');
+        $notice->execute([(int)$user['id'],'in_app','booking_cancelled','Appointment cancelled',$message,'appointment:'.$id.':cancelled']);
+        $notice->execute([(int)$user['id'],'email','booking_cancelled','LAMARTI appointment cancelled',$message,'appointment:'.$id.':cancelled']);
+        $pdo->commit();
+        respond(['ok'=>true,'message'=>'Pending appointment cancelled.']);
+    }
     if ($action === 'notification_read') {
         $user=require_login();
         $id=(int)($_POST['notification_id'] ?? 0);
