@@ -11,7 +11,7 @@
 - Initial XAMPP-compatible PHP/MySQL/vanilla frontend baseline documented.
 - Premium responsive landing page implemented.
 - Black / ivory / gold visual system with editorial typography.
-- Responsive desktop/mobile navigation with three-line hamburger.
+- Responsive desktop/mobile navigation with three-line hamburger and history-aware Back control.
 - EN / FR / AR language switching and RTL direction.
 - Scroll reveal, restrained CSS 3D composition, pointer tilt and reduced-motion support.
 - Initial relational schema blueprint added (not yet connected to application).
