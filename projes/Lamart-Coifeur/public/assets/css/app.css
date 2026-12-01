@@ -2561,3 +2561,29 @@ h1 em,
     padding: 7px 13px;
     font-size: 11px;
 }
+
+
+.admin-media-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.admin-media-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 12px 0;
+    border-top: 1px solid #eee5d9;
+}
+
+.admin-media-item a {
+    color: #76551f;
+    font-weight: 600;
+}
+
+.admin-media-item small {
+    color: #74695d;
+}
