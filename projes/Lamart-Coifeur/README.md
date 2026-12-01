@@ -2,13 +2,14 @@
 
 Premium barbershop platform project.
 
-## Project assets
-- `assets/lamarti-coiffure-logo.webp` — supplied brand logo.
+## Project structure
 - `docs/LAMARTI_COIFFURE_PRD.prd` — approved product requirements.
 - `docs/LAMARTI_COIFFURE_ROADMAP.md` — execution roadmap.
+- `assets/` — brand assets (logo upload still pending).
+- `src/` — reserved for application source after project start approval.
 
 ## Current checkpoint
-Requirements are approved. Repository discovery and project workspace setup are in progress. No application implementation has been started yet.
+Requirements are approved. Workspace setup is complete. Application implementation has not started.
 
 ## Approved product constraints
 - Roles: Client, Barber, Admin.
@@ -27,4 +28,4 @@ Requirements are approved. Repository discovery and project workspace setup are 
 - Premium, realistic, refined visual design with purposeful motion.
 
 ## Implementation policy
-Inspect the existing repository and determine the actual stack before choosing technologies or modifying existing application code. See the PRD and roadmap for full requirements and acceptance criteria.
+Inspect the existing repository and determine the actual stack before choosing technologies or modifying existing application code. Follow the PRD and roadmap.
