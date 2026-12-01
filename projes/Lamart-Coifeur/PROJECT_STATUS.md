@@ -30,7 +30,7 @@
 
 ## Known blockers / owner input needed later
 
-- Confirm shop email and exact contact details; current mail link is a placeholder.
+- Confirm the shop email and contact details; the current contact action opens a blank email composer until the real address is supplied.
 - Supply the approved logo as an image file so it can be committed under `public/assets/images/`.
 - Confirm service names, prices, durations, shop hours, holidays, timezone policy and Barber schedules.
 - Confirm booking confirmation/cancellation rules and Client registration verification.
@@ -38,7 +38,7 @@
 
 ## Next tasks
 
-1. Run the public preview locally and refine any visual issues.
+1. Run the public preview in XAMPP and refine any visual issues; runtime verification has not yet been possible from this environment.
 2. Add the supplied logo asset.
 3. Complete backend architecture and environment configuration.
 4. Implement authentication and role/permission model before protected dashboards.
