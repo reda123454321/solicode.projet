@@ -12,6 +12,52 @@ function respond(array $data, int $status = 200): never {
     exit;
 }
 $action = (string)($_GET['action'] ?? '');
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'availability') {
+    try {
+        $barberId=(int)($_GET['barber_id'] ?? 0);
+        $serviceId=(int)($_GET['service_id'] ?? 0);
+        $date=(string)($_GET['date'] ?? '');
+        $day=DateTimeImmutable::createFromFormat('!Y-m-d',$date);
+        if ($barberId<1 || $serviceId<1 || !$day || $day->format('Y-m-d')!==$date) respond(['ok'=>false,'message'=>'Choose a valid barber, service and date.'],422);
+        $serviceQ=db()->prepare('SELECT duration_minutes FROM services WHERE id=? AND is_active=1');
+        $serviceQ->execute([$serviceId]);
+        $service=$serviceQ->fetch();
+        if (!$service) respond(['ok'=>false,'message'=>'Service not found.'],404);
+        $barberQ=db()->prepare("SELECT id FROM users WHERE id=? AND role='barber' AND is_active=1");
+        $barberQ->execute([$barberId]);
+        if (!$barberQ->fetch()) respond(['ok'=>false,'message'=>'Barber not found.'],404);
+        $hoursQ=db()->prepare('SELECT starts_at,ends_at,break_starts_at,break_ends_at FROM barber_hours WHERE barber_user_id=? AND weekday=? ORDER BY starts_at');
+        $hoursQ->execute([$barberId,(int)$day->format('w')]);
+        $duration=(int)$service['duration_minutes'];
+        $interval=max(5,min(60,(int)env_value('BOOKING_SLOT_INTERVAL_MINUTES','15')));
+        $slots=[];
+        foreach($hoursQ->fetchAll() as $hours) {
+            $cursor=new DateTimeImmutable($date.' '.$hours['starts_at']);
+            $finish=new DateTimeImmutable($date.' '.$hours['ends_at']);
+            while($cursor->modify('+'.$duration.' minutes') <= $finish) {
+                $end=$cursor->modify('+'.$duration.' minutes');
+                $inBreak=false;
+                if($hours['break_starts_at'] && $hours['break_ends_at']) {
+                    $breakStart=new DateTimeImmutable($date.' '.$hours['break_starts_at']);
+                    $breakEnd=new DateTimeImmutable($date.' '.$hours['break_ends_at']);
+                    $inBreak=$cursor<$breakEnd && $end>$breakStart;
+                }
+                if(!$inBreak && $cursor>new DateTimeImmutable('now')) {
+                    $timeOff=db()->prepare('SELECT id FROM barber_time_off WHERE barber_user_id=? AND starts_at<? AND ends_at>? LIMIT 1');
+                    $timeOff->execute([$barberId,$end->format('Y-m-d H:i:s'),$cursor->format('Y-m-d H:i:s')]);
+                    $overlap=db()->prepare("SELECT id FROM appointments WHERE barber_user_id=? AND status IN ('pending','confirmed') AND starts_at<? AND ends_at>? LIMIT 1");
+                    $overlap->execute([$barberId,$end->format('Y-m-d H:i:s'),$cursor->format('Y-m-d H:i:s')]);
+                    if(!$timeOff->fetch() && !$overlap->fetch()) $slots[]=$cursor->format('Y-m-d\\TH:i');
+                }
+                $cursor=$cursor->modify('+'.$interval.' minutes');
+            }
+        }
+        respond(['ok'=>true,'slots'=>$slots]);
+    } catch(Throwable $error) {
+        error_log($error->getMessage());
+        respond(['ok'=>false,'message'=>'Unable to calculate availability.'],500);
+    }
+}
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') respond(['ok'=>false,'message'=>'Method not allowed.'],405);
 require_csrf();
 
