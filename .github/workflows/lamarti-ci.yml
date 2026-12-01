@@ -50,4 +50,4 @@ jobs:
           find public/assets/js -type f -name '*.js' -print0 | xargs -0 -n1 node --check
           node tests/smoke-check.mjs
           php -d zend.assertions=1 -d assert.exception=1 tests/security-smoke.php
-          echo "TOTP smoke test is added with the Admin MFA phase."
+          php tests/totp-smoke.php
