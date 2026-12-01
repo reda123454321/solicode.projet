@@ -17,7 +17,6 @@ $pageTitle = 'Your account — LAMARTI COIFFURE';
     <meta name="theme-color" content="#f5efe5">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="assets/css/app.css">
-    <link rel="stylesheet" href="assets/css/app.css">
     <script src="assets/js/account.js" defer></script>
 </head>
 <body class="app-page">
@@ -50,6 +49,15 @@ $pageTitle = 'Your account — LAMARTI COIFFURE';
                     <button class="button button-gold" type="submit">Create my account</button>
                 </form>
                 <p class="form-feedback" id="auth-feedback" role="status" aria-live="polite"></p>
+            </section>
+        <?php elseif ($user['role'] === 'admin'): ?>
+            <section class="app-card account-welcome">
+                <div>
+                    <p class="eyebrow">ADMIN ACCOUNT</p>
+                    <h2><?= htmlspecialchars($user['full_name'], ENT_QUOTES, 'UTF-8') ?></h2>
+                    <p><?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?></p>
+                </div>
+                <a class="button button-gold" href="admin.php">Open Admin workspace</a>
             </section>
         <?php else: ?>
             <section class="app-card account-welcome">
