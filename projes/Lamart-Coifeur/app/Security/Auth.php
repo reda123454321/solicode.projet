@@ -22,7 +22,7 @@ final class Auth
         }
 
         $statement = Connection::get()->prepare(
-            'SELECT id, full_name, email, phone, role, status FROM users WHERE id = :id LIMIT 1'
+            'SELECT id, full_name, email, phone, role, status, is_super_admin FROM users WHERE id = :id LIMIT 1'
         );
         $statement->execute(['id' => (int) $userId]);
         $user = $statement->fetch(PDO::FETCH_ASSOC);
