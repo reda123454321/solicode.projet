@@ -40,7 +40,7 @@ $pageDescription = 'A considered grooming experience. Discover the craft, meet t
           <button type="button" data-lang="fr" aria-pressed="false">FR</button>
           <button type="button" data-lang="ar" aria-pressed="false">ع</button>
         </div>
-        <a class="button button-gold button-small header-book" href="#booking" data-i18n="bookVisit">Book a visit</a>
+        <a class="button button-gold button-small header-book" href="account.php">My account / Book</a>
         <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
       </div>
     </header>
@@ -59,7 +59,7 @@ $pageDescription = 'A considered grooming experience. Discover the craft, meet t
           <h1 data-i18n="heroTitle">Not just a cut.<br><em>A signature.</em></h1>
           <p class="hero-lead" data-i18n="heroLead">A refined barbershop experience built around precision, character and the confidence that stays with you.</p>
           <div class="hero-actions">
-            <a class="button button-gold" href="#booking"><span data-i18n="heroCta">Reserve your chair</span><span aria-hidden="true">↗</span></a>
+            <a class="button button-gold" href="account.php"><span data-i18n="heroCta">Reserve your chair</span><span aria-hidden="true">↗</span></a>
             <a class="text-link" href="#services"><span data-i18n="exploreServices">Explore services</span><span aria-hidden="true">↓</span></a>
           </div>
           <div class="hero-proof">
@@ -134,7 +134,7 @@ $pageDescription = 'A considered grooming experience. Discover the craft, meet t
       <section class="booking-section section-pad" id="booking">
         <div class="section-wrap booking-panel reveal">
           <div><p class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="bookingEyebrow">YOUR NEXT VISIT STARTS HERE</span></p><h2 class="section-title" data-i18n="bookingTitle">Make time for<br><em>yourself.</em></h2><p data-i18n="bookingText">Online appointment booking is part of the experience we're building. The booking service will open once the shop schedule and service details are confirmed.</p></div>
-          <div class="booking-action"><span class="booking-mark">L.</span><span class="booking-status"><i></i><span data-i18n="bookingStatus">BOOKING EXPERIENCE IN PREPARATION</span></span><a class="button button-gold" href="mailto:?subject=Appointment%20enquiry"><span data-i18n="contactForVisit">Enquire about a visit</span><span>↗</span></a><small data-i18n="bookingFootnote">No online payment. Payment is made in cash at the shop.</small></div>
+          <div class="booking-action"><span class="booking-mark">L.</span><span class="booking-status"><i></i><span data-i18n="bookingStatus">BOOKING EXPERIENCE IN PREPARATION</span></span><a class="button button-gold" href="account.php"><span data-i18n="contactForVisit">Book online</span><span>↗</span></a><small data-i18n="bookingFootnote">No online payment. Payment is made in cash at the shop.</small></div>
         </div>
       </section>
     </main>
