@@ -220,6 +220,52 @@
     bindBarberScheduleForm('availability-form', 'availability', 'availability-feedback', 'Working hours saved.');
     bindBarberScheduleForm('timeoff-form', 'time-off', 'timeoff-feedback', 'Time off saved.');
 
+    const loadAdminUsers = async () => {
+        const panel = document.querySelector('#admin-access-panel');
+        const select = document.querySelector('#admin-user-select');
+        if (!panel || !select) return;
+
+        try {
+            const result = await api('admin/users');
+            select.innerHTML = '<option value="">Choose an Admin</option>';
+            result.data.forEach((admin) => {
+                const option = document.createElement('option');
+                option.value = admin.id;
+                option.textContent = admin.full_name + ' — ' + admin.email + (Number(admin.is_super_admin) === 1 ? ' (Super-admin)' : '');
+                option.dataset.permissions = admin.permissions || '';
+                option.dataset.superAdmin = admin.is_super_admin;
+                select.append(option);
+            });
+            select.addEventListener('change', () => {
+                const selected = select.selectedOptions[0];
+                const keys = (selected?.dataset.permissions || '').split(',').filter(Boolean);
+                panel.querySelectorAll('input[name="permissions"]').forEach((checkbox) => {
+                    checkbox.checked = Number(selected?.dataset.superAdmin) === 1 || keys.includes(checkbox.value);
+                    checkbox.disabled = Number(selected?.dataset.superAdmin) === 1;
+                });
+            });
+        } catch (error) {
+            panel.hidden = true;
+        }
+    };
+
+    document.querySelector('#admin-permissions-form')?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const adminId = form.querySelector('[name="admin_id"]').value;
+        const permissions = Array.from(form.querySelectorAll('input[name="permissions"]:checked')).map((input) => input.value);
+        try {
+            await api('admin/users/' + adminId + '/permissions', {
+                method: 'POST',
+                body: JSON.stringify({ permissions })
+            });
+            feedback('admin-permissions-feedback', 'Admin permissions updated.');
+            await loadAdminUsers();
+        } catch (error) {
+            feedback('admin-permissions-feedback', error.message, true);
+        }
+    });
+
     const loadMedia = async () => {
         const container = document.querySelector('#admin-media-list');
         if (!container) return;
@@ -266,7 +312,7 @@
         }
     });
 
-    Promise.all([loadOverview(), loadAppointments(), loadModeration(), loadMedia()]).catch((error) => {
+    Promise.all([loadOverview(), loadAppointments(), loadModeration(), loadMedia(), loadAdminUsers()]).catch((error) => {
         window.alert(error.message);
     });
 })();
