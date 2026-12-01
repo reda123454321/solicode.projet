@@ -140,6 +140,64 @@ try {
     }
 
 
+
+    if ($method === 'POST' && preg_match('#^appointments/(\\d+)/cancel$#', $path, $matches)) {
+        $requireCsrf();
+        $client = Auth::requireRole('client');
+        $appointmentId = (int) $matches[1];
+        $pdo = Connection::get();
+        $pdo->beginTransaction();
+
+        try {
+            $select = $pdo->prepare(
+                'SELECT status FROM appointments WHERE id = :id AND client_id = :client FOR UPDATE'
+            );
+            $select->execute(['id' => $appointmentId, 'client' => $client['id']]);
+            $oldStatus = $select->fetchColumn();
+
+            if (!$oldStatus) {
+                $pdo->rollBack();
+                JsonResponse::error('Appointment not found.', 404);
+            }
+            if ($oldStatus !== 'pending') {
+                $pdo->rollBack();
+                JsonResponse::error('Only pending appointment requests can be cancelled online. Contact the shop about confirmed visits.', 409);
+            }
+
+            $update = $pdo->prepare("UPDATE appointments SET status = 'cancelled' WHERE id = :id");
+            $update->execute(['id' => $appointmentId]);
+
+            $history = $pdo->prepare(
+                'INSERT INTO appointment_status_history (appointment_id, changed_by, old_status, new_status, note)
+                 VALUES (:appointment, :actor, :old, \'cancelled\', \'Cancelled by Client\')'
+            );
+            $history->execute([
+                'appointment' => $appointmentId,
+                'actor' => $client['id'],
+                'old' => $oldStatus,
+            ]);
+
+            $notification = $pdo->prepare(
+                'INSERT INTO notifications (user_id, channel, event_key, payload, deduplication_key)
+                 VALUES (:user, \'in_app\', \'booking_cancelled\', :payload, :dedupe)'
+            );
+            $notification->execute([
+                'user' => $client['id'],
+                'payload' => json_encode(['appointment_id' => $appointmentId], JSON_THROW_ON_ERROR),
+                'dedupe' => 'booking-cancelled-' . $appointmentId . '-in_app',
+            ]);
+
+            $pdo->commit();
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $exception;
+        }
+
+        JsonResponse::send(['success' => true, 'message' => 'Your pending appointment request was cancelled.']);
+    }
+
     // A Client can read only their own notifications and mark only in-app items as read.
     if ($method === 'GET' && $path === 'notifications') {
         $user = Auth::requireUser();
