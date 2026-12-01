@@ -217,7 +217,7 @@ try {
             if ($id<1 || !in_array($status,$allowed,true)) respond(['ok'=>false,'message'=>'Invalid appointment update.'],422);
             $pdo=db();
             $pdo->beginTransaction();
-            $q=$pdo->prepare('SELECT status FROM appointments WHERE id=? FOR UPDATE');
+            $q=$pdo->prepare('SELECT status,client_user_id FROM appointments WHERE id=? FOR UPDATE');
             $q->execute([$id]);
             $row=$q->fetch();
             if (!$row) { $pdo->rollBack(); respond(['ok'=>false,'message'=>'Appointment not found.'],404); }
@@ -230,6 +230,17 @@ try {
             $u->execute([$status,$id]);
             $h=$pdo->prepare('INSERT INTO appointment_status_history (appointment_id,changed_by,old_status,new_status) VALUES (?,?,?,?)');
             $h->execute([$id,(int)$admin['id'],$oldStatus,$status]);
+            $clientQ=$pdo->prepare('SELECT phone,sms_consent FROM users WHERE id=?');
+            $clientQ->execute([(int)$row['client_user_id']]);
+            $client=$clientQ->fetch();
+            $message='Your LAMARTI appointment status is now: '.$status.'.';
+            $dedupe='appointment:'.$id.':'.$status;
+            $notice=$pdo->prepare('INSERT IGNORE INTO notifications (user_id,channel,event_key,subject,body,dedupe_key) VALUES (?,?,?,?,?,?)');
+            $notice->execute([(int)$row['client_user_id'],'in_app','booking_'.$status,'Appointment update',$message,$dedupe]);
+            $notice->execute([(int)$row['client_user_id'],'email','booking_'.$status,'LAMARTI appointment update',$message,$dedupe]);
+            if ($client && (int)$client['sms_consent']===1 && !empty($client['phone'])) {
+                $notice->execute([(int)$row['client_user_id'],'sms','booking_'.$status,null,$message,$dedupe]);
+            }
             $pdo->commit();
             audit('appointment.status_changed','appointment',$id);
             respond(['ok'=>true,'message'=>'Appointment status updated.']);
