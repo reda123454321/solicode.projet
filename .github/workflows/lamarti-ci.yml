@@ -43,12 +43,10 @@ jobs:
 
       - name: PHP syntax
         run: |
-          php -l public/index.php
-          php -l app/bootstrap.php
-          find app -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+          find . -type f -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
 
       - name: JavaScript syntax and frontend smoke checks
         run: |
-          node --check public/assets/js/app.js
+          find public/assets/js -type f -name '*.js' -print0 | xargs -0 -n1 node --check
           node tests/smoke-check.mjs
           php -d zend.assertions=1 -d assert.exception=1 tests/security-smoke.php
