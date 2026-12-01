@@ -275,6 +275,67 @@ try {
         JsonResponse::send(['success' => true, 'id' => (int) Connection::get()->lastInsertId()], 201);
     }
 
+
+    if ($method === 'POST' && preg_match('#^admin/barbers/(\\d+)/availability$#', $path, $matches)) {
+        $requireCsrf();
+        Auth::requireRole('admin');
+        $barberId = (int) $matches[1];
+        $weekday = filter_var($input['weekday'] ?? null, FILTER_VALIDATE_INT);
+        $starts = (string) ($input['starts_at'] ?? '');
+        $ends = (string) ($input['ends_at'] ?? '');
+
+        if (!$weekday || $weekday < 1 || $weekday > 7
+            || !preg_match('/^(?:[01]\\d|2[0-3]):[0-5]\\d$/', $starts)
+            || !preg_match('/^(?:[01]\\d|2[0-3]):[0-5]\\d$/', $ends)
+            || $starts >= $ends) {
+            JsonResponse::error('Choose a valid weekday and a working time range.', 422);
+        }
+
+        $exists = Connection::get()->prepare('SELECT id FROM barber_profiles WHERE id = :id');
+        $exists->execute(['id' => $barberId]);
+        if (!$exists->fetchColumn()) {
+            JsonResponse::error('Barber profile not found.', 404);
+        }
+
+        $insert = Connection::get()->prepare(
+            'INSERT INTO barber_availability (barber_id, weekday, starts_at, ends_at, is_available)
+             VALUES (:barber, :weekday, :starts, :ends, 1)'
+        );
+        $insert->execute([
+            'barber' => $barberId,
+            'weekday' => $weekday,
+            'starts' => $starts . ':00',
+            'ends' => $ends . ':00',
+        ]);
+        JsonResponse::send(['success' => true, 'id' => (int) Connection::get()->lastInsertId()], 201);
+    }
+
+    if ($method === 'POST' && preg_match('#^admin/barbers/(\\d+)/time-off$#', $path, $matches)) {
+        $requireCsrf();
+        Auth::requireRole('admin');
+        $barberId = (int) $matches[1];
+        $starts = (string) ($input['starts_at'] ?? '');
+        $ends = (string) ($input['ends_at'] ?? '');
+        $startDate = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $starts);
+        $endDate = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $ends);
+
+        if (!$startDate || !$endDate || $endDate <= $startDate) {
+            JsonResponse::error('Choose a valid start and end date/time for the time off.', 422);
+        }
+
+        $insert = Connection::get()->prepare(
+            'INSERT INTO barber_time_off (barber_id, starts_at, ends_at, reason)
+             VALUES (:barber, :starts, :ends, :reason)'
+        );
+        $insert->execute([
+            'barber' => $barberId,
+            'starts' => $startDate->format('Y-m-d H:i:s'),
+            'ends' => $endDate->format('Y-m-d H:i:s'),
+            'reason' => trim((string) ($input['reason'] ?? '')) ?: null,
+        ]);
+        JsonResponse::send(['success' => true, 'id' => (int) Connection::get()->lastInsertId()], 201);
+    }
+
     // Community feed is public for published public posts; posting requires a Client account.
     if ($method === 'GET' && $path === 'community/posts') {
         $statement = Connection::get()->query(
