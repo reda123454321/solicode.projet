@@ -1,47 +1,68 @@
-# LAMARTI COIFFURE — Architecture baseline
+# LAMARTI COIFFURE — Application architecture
 
-**Status:** Initial technical baseline, to be validated during implementation.
+**Runtime target:** PHP 8.2+, MySQL 8.0+/compatible MariaDB, Apache/XAMPP.  
+**Frontend:** HTML5, CSS and vanilla JavaScript.  
+**Current branch:** `feature/lamarti-foundation`.
 
-## Repository findings
+## Application layers
 
-- The repository contains SOLICODE exercises and PHP/HTML/CSS/JavaScript projects.
-- No existing LAMARTI application code or package manager configuration was present in `projes/Lamart-Coifeur/`.
-- The owner has an established local XAMPP/PHP workflow.
-- Existing unrelated student projects are outside this project folder and must remain untouched.
+- `public/` contains server-rendered pages, the JSON API and controlled media streaming.
+- `app/Config` loads private environment configuration.
+- `app/Database` owns the PDO connection factory.
+- `app/Security` contains sessions, CSRF, authenticated-user checks and TOTP MFA.
+- `app/Services` contains authentication and transactional booking rules.
+- `database/schema.sql` defines relational entities and integrity constraints.
+- `bin/` contains CLI-only Admin provisioning and permission utilities.
+- `storage/media` holds uploaded media outside the public web root.
 
-## Initial stack choice
+## Request and security flow
 
-Use a progressive, XAMPP-compatible foundation:
+1. Public PHP entry points load `app/bootstrap.php`.
+2. Bootstrap loads `.env`, registers the `Lamarti\\` namespace autoloader and applies baseline HTTP headers.
+3. API mutations require a session-bound CSRF token.
+4. Authentication reads identity from the server-side session; browser-supplied roles and user IDs are never trusted.
+5. Admin endpoints enforce server-side role and permission checks.
+6. Client appointment reads are scoped to the authenticated Client.
+7. SQL uses PDO prepared statements.
+8. Passwords use Argon2id when available, otherwise PHP's secure default algorithm.
+9. Admin sign-in requires TOTP MFA; secrets are encrypted with sodium secretbox and a private APP_KEY.
+10. Login failures are rate-limited using hashed email/IP identifiers.
 
-- PHP 8.2+ for server-rendered pages and backend endpoints.
-- MySQL/MariaDB with InnoDB and utf8mb4 for relational data.
-- HTML5, modern CSS and vanilla JavaScript for the public frontend.
-- No frontend build step for the first delivery; avoid adding framework complexity before it is justified.
-- Use Composer only when a concrete backend dependency is selected and installed.
-- Use CSS 3D transforms and restrained motion for the first visual system. Add a dedicated 3D library only if a real interactive 3D scene materially improves the experience.
+## Booking integrity
 
-This is a pragmatic initial choice, not a claim that all production infrastructure is complete. Reassess before authentication, media processing and deployment.
+- Availability is calculated on the server from Barber weekly hours, time off, service duration and existing appointments.
+- Booking submission recalculates availability and does not trust browser prices or duration.
+- A transaction locks the Barber profile row, serializing concurrent booking attempts for the same Barber.
+- Overlapping pending/confirmed bookings are rejected.
+- Booking starts as `pending`; Admin changes the appointment status.
+- Payment is `cash_at_shop` only and is not mixed with appointment status.
 
-## Security principles
+## Community and media
 
-- Deny by default; enforce RBAC and ownership checks on the server.
-- Use PDO prepared statements for database access.
-- Use password_hash/password_verify with Argon2id when supported, otherwise PHP's secure default algorithm.
-- Use secure, HttpOnly, SameSite cookies; enable Secure in HTTPS production.
-- Add CSRF protection to state-changing requests.
-- Keep credentials in environment configuration, never in Git.
-- Add rate limiting, MFA for Admin, audit trails and security tests before production use.
-- Do not expose PHP error details to visitors in production.
+- Public feed returns only published public posts.
+- Clients can submit posts, comments, reactions and reports.
+- New posts require Admin moderation.
+- Admin can publish, hide or remove content.
+- Media upload validates actual MIME signatures and image dimensions.
+- Media files are stored outside `public/`; the media endpoint resolves database IDs rather than accepting user-supplied storage paths.
 
-## UI principles
+## Notifications
 
-- Palette: black `#090909`, ivory `#F5F1E8`, gold `#D4A64F`.
-- Premium editorial typography, disciplined spacing, refined borders and realistic surface treatment.
-- Motion must support hierarchy and feedback, not distract.
-- Respect `prefers-reduced-motion`, keyboard access and visible focus.
-- English, French and Arabic are required; Arabic uses RTL direction and mirrored layout where appropriate.
-- Do not invent shop prices, schedules, staff identities or contact details.
+Booking creation writes deduplicated Email and In-App notification records. SMS is queued only when the Client has explicitly consented and has a phone number. Delivery workers and real provider integration are not yet complete; queued records are not proof of successful delivery.
 
-## Current implementation boundary
+## Database
 
-The first delivery is the public-facing visual foundation and responsive interaction layer. Booking, authentication, database persistence, Admin management, Community publishing, media uploads and notifications remain subsequent implementation phases. The booking CTA is intentionally an enquiry link until business details and the transactional booking service are implemented.
+The schema includes users, Admin permissions, Barber profiles, services, weekly availability, time off, appointments and status history, notifications, Community posts/comments/reactions/reports, media metadata, password reset tokens, Admin MFA, login attempts and audit logs.
+
+## Visual system
+
+- Beige: `#F5EFE5`
+- White: `#FFFEFA`
+- Gold: `#C49A45`
+- Deep brown-black: `#29231D`
+
+CSS declarations are formatted vertically, one property per line. Preserve the supplied logo asset. Motion must respect `prefers-reduced-motion`; Arabic layout uses RTL.
+
+## Known production gaps
+
+Email verification, password reset delivery, notification workers, full media processing/transcoding, CDN/object storage, end-to-end browser tests, database migration tooling, backup/restore, production HTTPS/deployment and monitoring are still required. Shop services, prices, hours, holidays and cancellation policy must be confirmed by the owner.
