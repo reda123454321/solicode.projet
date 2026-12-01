@@ -137,6 +137,56 @@
         }
     };
 
+    const loadNotifications = async () => {
+        const container = document.querySelector('#notification-list');
+        if (!container) return;
+        try {
+            const result = await api('notifications');
+            container.replaceChildren();
+            if (!result.data.length) {
+                container.textContent = 'No notifications yet.';
+                return;
+            }
+
+            result.data.forEach((notification) => {
+                const item = document.createElement('article');
+                item.className = 'notification-item';
+                const details = document.createElement('div');
+                const title = document.createElement('strong');
+                title.textContent = notification.event_key.replaceAll('_', ' ');
+                const meta = document.createElement('small');
+                meta.textContent = notification.channel.toUpperCase() + ' · ' + notification.created_at;
+                details.append(title, meta);
+                item.append(details);
+
+                if (notification.channel === 'in_app' && notification.status !== 'read') {
+                    const markRead = document.createElement('button');
+                    markRead.type = 'button';
+                    markRead.className = 'button-outline';
+                    markRead.textContent = 'Mark read';
+                    markRead.addEventListener('click', async () => {
+                        try {
+                            await api('notifications/' + notification.id + '/read', { method: 'PATCH', body: '{}' });
+                            loadNotifications();
+                        } catch (error) {
+                            window.alert(error.message);
+                        }
+                    });
+                    item.append(markRead);
+                } else {
+                    const state = document.createElement('span');
+                    state.className = 'status-pill';
+                    state.textContent = notification.status;
+                    item.append(state);
+                }
+
+                container.append(item);
+            });
+        } catch (error) {
+            container.textContent = error.message;
+        }
+    };
+
     const loadAppointments = async () => {
         if (!appointmentList) return;
         try {
@@ -189,4 +239,5 @@
 
     loadOptions();
     loadAppointments();
+    loadNotifications();
 })();
