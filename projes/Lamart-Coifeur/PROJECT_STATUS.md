@@ -1,0 +1,49 @@
+# Project status — LAMARTI COIFFURE
+
+**Current phase:** Phase 2 — public frontend foundation (first implementation slice).
+**Branch:** `feature/lamarti-foundation`
+**Last updated:** 2026-12-01
+
+## Completed in this slice
+
+- Repository inspected; no existing LAMARTI application code was present.
+- Existing SOLICODE projects left untouched.
+- Initial XAMPP-compatible PHP/MySQL/vanilla frontend baseline documented.
+- Premium responsive landing page implemented.
+- Black / ivory / gold visual system with editorial typography.
+- Responsive desktop/mobile navigation with three-line hamburger.
+- EN / FR / AR language switching and RTL direction.
+- Scroll reveal, restrained CSS 3D composition, pointer tilt and reduced-motion support.
+- Initial relational schema blueprint added (not yet connected to application).
+- Local setup and architecture notes added.
+
+## Not yet implemented
+
+- Authentication, registration, secure sessions, password reset and Admin MFA.
+- Real database connection and migrations.
+- Client and Admin dashboards / server-side RBAC.
+- Barber and service management.
+- Transaction-safe booking, schedule calculation and cancellation rules.
+- Email, In-App and SMS delivery.
+- Community backend, moderation and media upload pipeline.
+- Production deployment, monitoring, backups and automated test suite.
+
+## Known blockers / owner input needed later
+
+- Confirm shop email and exact contact details; current mail link is a placeholder.
+- Supply the approved logo as an image file so it can be committed under `public/assets/images/`.
+- Confirm service names, prices, durations, shop hours, holidays, timezone policy and Barber schedules.
+- Confirm booking confirmation/cancellation rules and Client registration verification.
+- Select notification providers and operational budget.
+
+## Next tasks
+
+1. Run the public preview locally and refine any visual issues.
+2. Add the supplied logo asset.
+3. Complete backend architecture and environment configuration.
+4. Implement authentication and role/permission model before protected dashboards.
+5. Build the Admin foundation, then core services/Barber data and booking integrity.
+
+## Continuity rule
+
+Continue from this checkpoint. Do not regenerate the application or overwrite unrelated repository work.
