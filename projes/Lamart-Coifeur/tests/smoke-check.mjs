@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 const page = fs.readFileSync('public/index.php', 'utf8');
 const script = fs.readFileSync('public/assets/js/app.js', 'utf8');
 const css = fs.readFileSync('public/assets/css/app.css', 'utf8');
+const api = fs.readFileSync('public/api.php', 'utf8');
 
-for (const route of ['home','services','barbers','booking','community','media','about','contact','signin','signup','account','admin']) {
+for (const route of ['home','services','barbers','booking','community','media','tutorials','about','contact','signin','signup','account','admin']) {
   assert.ok(page.includes("'" + route + "'"), 'Missing route: ' + route);
 }
 for (const action of ['booking','community','contact']) {
@@ -18,4 +19,7 @@ assert.ok(script.includes("document.querySelectorAll('[data-signout]')"), 'Sign-
 assert.ok(script.includes("fetch('api.php?action='"), 'API submission missing');
 assert.ok(css.includes('--black: #090909'), 'Approved black palette token missing');
 assert.ok(css.includes('--gold: #D4A64F'), 'Approved gold palette token missing');
+assert.ok(api.includes("$action === 'availability'"), 'Server availability endpoint missing');
+assert.ok(api.includes("$action === 'booking_cancel'"), 'Client pending cancellation endpoint missing');
+assert.ok(api.includes("$action === 'media_upload'"), 'Media upload endpoint missing');
 console.log('LAMARTI frontend smoke checks passed.');
