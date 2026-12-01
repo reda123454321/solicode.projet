@@ -3,6 +3,7 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/app/bootstrap.php';
 require dirname(__DIR__) . '/app/Security.php';
 require dirname(__DIR__) . '/app/Booking.php';
+require dirname(__DIR__) . '/app/Mfa.php';
 
 header('Content-Type: application/json; charset=utf-8');
 function respond(array $data, int $status = 200): never {
@@ -36,7 +37,14 @@ try {
         $stmt->execute([$email]);
         $user=$stmt->fetch();
         if (!$user || !(int)$user['is_active'] || !password_verify($password,$user['password_hash'])) respond(['ok'=>false,'message'=>'Email or password is incorrect.'],422);
-        if ($user['role']==='admin') respond(['ok'=>false,'message'=>'Admin sign-in requires MFA.'],403);
+        if ($user['role']==='admin') {
+            $mfa = db()->prepare('SELECT secret_nonce, secret_ciphertext, enabled FROM admin_mfa WHERE user_id = ? LIMIT 1');
+            $mfa->execute([(int)$user['id']]);
+            $record = $mfa->fetch();
+            if (!$record || !(int)$record['enabled']) respond(['ok'=>false,'message'=>'Admin MFA is not configured. Contact the system owner.'],403);
+            $secret = decrypt_admin_secret($record['secret_nonce'], $record['secret_ciphertext']);
+            if (!verify_totp($secret, (string)($_POST['totp'] ?? ''))) respond(['ok'=>false,'message'=>'The authenticator code is invalid.'],422);
+        }
         login_user($user);
         respond(['ok'=>true,'message'=>'Signed in.','redirect'=>'?page=account']);
     }
