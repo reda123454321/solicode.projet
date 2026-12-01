@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/app/bootstrap.php';
+
 $pageTitle = 'LAMARTI COIFFURE — Style. Élégance. Confiance.';
 $pageDescription = 'A considered grooming experience. Discover the craft, meet the barbers and prepare your next visit to LAMARTI COIFFURE.';
 ?><!doctype html>
@@ -131,7 +133,7 @@ $pageDescription = 'A considered grooming experience. Discover the craft, meet t
       <section class="booking-section section-pad" id="booking">
         <div class="section-wrap booking-panel reveal">
           <div><p class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="bookingEyebrow">YOUR NEXT VISIT STARTS HERE</span></p><h2 class="section-title" data-i18n="bookingTitle">Make time for<br><em>yourself.</em></h2><p data-i18n="bookingText">Online appointment booking is part of the experience we're building. The booking service will open once the shop schedule and service details are confirmed.</p></div>
-          <div class="booking-action"><span class="booking-mark">L.</span><span class="booking-status"><i></i><span data-i18n="bookingStatus">BOOKING EXPERIENCE IN PREPARATION</span></span><a class="button button-gold" href="mailto:hello@lamart-coiffeur.com?subject=Appointment%20enquiry"><span data-i18n="contactForVisit">Enquire about a visit</span><span>↗</span></a><small data-i18n="bookingFootnote">No online payment. Payment is made in cash at the shop.</small></div>
+          <div class="booking-action"><span class="booking-mark">L.</span><span class="booking-status"><i></i><span data-i18n="bookingStatus">BOOKING EXPERIENCE IN PREPARATION</span></span><a class="button button-gold" href="mailto:?subject=Appointment%20enquiry"><span data-i18n="contactForVisit">Enquire about a visit</span><span>↗</span></a><small data-i18n="bookingFootnote">No online payment. Payment is made in cash at the shop.</small></div>
         </div>
       </section>
     </main>
