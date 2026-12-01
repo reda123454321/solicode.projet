@@ -10,9 +10,10 @@
 
 The public landing page currently uses PHP only as a local server entry point; no database is required for the visual preview.
 
-## Database foundation (not yet wired to the site)
+## Backend environment and database foundation
 
-1. Start MySQL in XAMPP.
+1. Copy `.env.example` to `.env` in the project root and set local database credentials. Never commit `.env`.
+2. Start MySQL in XAMPP.
 2. Open phpMyAdmin.
 3. Review `database/schema.sql` against your installed MySQL/MariaDB version.
 4. Import only into a local development database.
