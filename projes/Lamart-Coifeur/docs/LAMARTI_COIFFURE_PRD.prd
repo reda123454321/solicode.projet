@@ -804,3 +804,161 @@ as a proposal until the owner confirms it.
 
 **Final checkpoint:** LAMARTI COIFFURE is in the requirements/planning
 stage. Do not begin coding before the explicit START instruction.
+
+---
+
+# 18. Conversation decision register — expanded scope (2026-12-01)
+
+This section records decisions made in the project-planning conversations. It takes precedence over any earlier abbreviated summary in this repository. It does not turn assistant suggestions into approved requirements.
+
+## 18.1 Explicitly approved by the owner
+
+| Area | Confirmed decision |
+|---|---|
+| Product / brand | LAMARTI COIFFURE |
+| Intended domain name | `Lamart-Coifeur.Com` (as supplied by the owner; domain registration and DNS are not verified) |
+| User roles | `Client`, `Barber`, `Admin` |
+| Admin accounts | Multiple Admin accounts are allowed; do not build around one hard-coded Admin |
+| Barber operations | Barbers have no separate dashboard; Admin manages Barber information and operations |
+| Booking | Full online appointment booking |
+| Payment | Cash at the shop only; no online payments or card collection |
+| Notifications | Email + In-App + SMS |
+| Loyalty | No loyalty / rewards system |
+| Community | Full Community option selected |
+| Media | Photos, Before/After, Tutorials, Videos |
+| Languages | English, French, Arabic |
+| Main menu | Three-line hamburger icon; the menu opens when clicked |
+| Back navigation | A button labeled `Back` with a left-pointing arrow |
+| Brand palette | Black `#090909`, Ivory `#F5F1E8`, Gold `#D4A64F` |
+| Brand feel | Premium, realistic, refined luxury barbershop identity |
+| Motion / effects | Professional 3D effects and purposeful animations, not decoration that harms usability |
+| Gold usage | Primarily buttons and interactive accents; use selectively |
+
+## 18.2 Full Community — scope baseline
+
+The owner selected **Full Community**, not Basic or Medium. The product plan must therefore treat Community as a major platform area rather than a small comment section. The full-community baseline discussed for planning includes:
+
+- Member-created posts.
+- Comments on posts.
+- Likes and reactions.
+- Sharing posts.
+- Photo and video content in community posts.
+- Reporting inappropriate content.
+- Admin moderation, hiding/removing content, and handling reports.
+- Abuse/spam controls and permission checks.
+
+Do not silently expand this into unconfirmed direct messaging, live streaming, public follower graphs, stories, or other social-network features. If those are desired, record them as change requests.
+
+## 18.3 Media library — approved categories
+
+The platform's media/content area must support all four selected categories:
+
+1. Photos.
+2. Before/After.
+3. Tutorials.
+4. Videos.
+
+Admin-controlled publishing and management are required. Community uploads and official media-library content must have clear ownership, visibility, moderation, and deletion rules.
+
+## 18.4 Admin dashboard — candidate information architecture
+
+The Admin dashboard is required as the central management area. The following modules were discussed as a proposed dashboard structure; preserve them in the planning specification, but mark individual modules as pending confirmation where the owner has not explicitly approved the exact menu structure:
+
+- Overview / dashboard statistics.
+- Clients and client accounts.
+- Barbers and Barber profiles/schedules.
+- Admin accounts and permissions.
+- Appointments and booking management.
+- Services and pricing.
+- Community management and moderation.
+- Media library (Photos, Before/After, Tutorials, Videos).
+- Reviews / ratings (only if the owner approves reviews).
+- Security logs / audit history.
+- Website settings.
+
+The Admin dashboard must support multiple Admin accounts and server-side permission enforcement. The exact Admin permission tiers, ability to create/disable other Admins, and which Admin can access security settings must be finalized before implementation. Do not allow public self-registration to create an Admin account.
+
+## 18.5 Candidate public pages and account areas discussed
+
+The following site map was proposed during planning and must remain visible in the project plan. It is a candidate page inventory, not proof that every page has been individually approved:
+
+- Home.
+- Services and pricing.
+- Barbers / Barber profiles.
+- Appointment booking.
+- Community.
+- Media gallery.
+- Tutorials.
+- About.
+- Contact.
+- Client account / Client dashboard.
+- Admin dashboard.
+
+The Client account area is expected to let a Client manage their own profile and see their own bookings. Exact account registration, verification, profile fields, and dashboard layout remain to be confirmed. The Barber role is retained for records/identity and operational assignment, but it does not receive a separate dashboard.
+
+## 18.6 Account creation and access — unresolved details
+
+The following account-creation details were raised but not conclusively approved:
+
+- Whether Client registration is open to everyone or requires an invitation/verification step.
+- Whether a Barber account is needed at all for login, given that Barbers do not have dashboards.
+- Whether Barber profiles are created only by Admin.
+- How the first Admin account is securely provisioned.
+- Whether Admin roles have multiple permission tiers.
+- Which Admin can invite, create, suspend, or remove another Admin.
+
+Security requirements remain mandatory regardless of the final UX: no public Admin registration, server-side RBAC, least privilege, resource ownership checks, secure password/session handling, MFA for Admins, rate limiting, and audit logs.
+
+## 18.7 Navigation behavior
+
+- The hamburger icon has three horizontal lines.
+- Clicking it opens the navigation menu.
+- The menu must be usable on desktop and mobile.
+- The Back control is visibly labeled `Back` and includes a left arrow.
+- Back must follow actual navigation/flow history, not redirect to a hard-coded unrelated page.
+- Keyboard access, focus visibility, and accessible labels are required.
+
+## 18.8 Brand asset supplied
+
+The owner supplied a LAMARTI COIFFURE logo image in the planning conversation. It depicts a black textured background, metallic gold crown and scissors, gold LAMARTI COIFFURE wordmark, the tagline **“Style · Élégance · Confiance”**, and a barber portrait/illustration at the bottom.
+
+Use that supplied logo as the primary brand reference. Do not recreate or materially alter the brand mark without an explicit request. The image file itself still needs to be committed to `assets/`; the GitHub assets folder currently contains only its README placeholder.
+
+## 18.9 Candidate modules and features that must not be misrepresented as approved
+
+The following items were suggested during planning but have not been individually confirmed as requirements:
+
+- Reviews and ratings.
+- Favorites and following Barbers.
+- Advanced search and filters.
+- Offers / discounts.
+- Advanced customer analytics and reporting.
+- Shop map integration.
+- Extra social features beyond the Full Community baseline above.
+- Exact Admin dashboard menu grouping and permission tiers.
+
+Keep these clearly marked as **proposed / pending owner approval**. Do not silently implement them.
+
+## 18.10 Business and technical decisions still open
+
+Before implementation, confirm or derive from the actual business/repository context:
+
+- Shop address, timezone, opening hours, weekly closures, holidays.
+- Final service names, descriptions, prices, durations, and booking buffers.
+- Barber working hours, breaks, leave, and appointment capacity.
+- Whether bookings are auto-confirmed or require Admin confirmation.
+- Cancellation and rescheduling deadlines and no-show policy.
+- Minimum advance booking and maximum booking horizon.
+- Whether clients may select a Barber or Admin assigns one.
+- Notification providers, message templates, reminder timing, SMS consent, and budget.
+- Community visibility, editing/deletion policy, reporting workflow, and moderation roles.
+- Client registration and verification rules.
+- Admin permission matrix and first-Admin provisioning.
+- Hosting, database, media storage, CDN, queue, and deployment choices after repository inspection.
+- Privacy, retention, account deletion, backup, and recovery rules.
+
+## 18.11 Project continuity and implementation gate
+
+The owner wants the project built in manageable parts and resumed from the exact existing checkpoint if a usage limit interrupts work. Do not restart from scratch after an interruption. Preserve repository files, record the current phase and next task, and continue from the last verified state.
+
+This does not override the explicit implementation gate: no application coding until the owner says **START**. Once START is given, inspect the existing repository first, report the actual stack and current state, and only then implement in small, testable phases.
