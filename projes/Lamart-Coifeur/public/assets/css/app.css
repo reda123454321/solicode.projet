@@ -2587,3 +2587,41 @@ h1 em,
 .admin-media-item small {
     color: #74695d;
 }
+
+
+.notification-list {
+    display: grid;
+    gap: 10px;
+}
+
+.notification-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 13px 0;
+    border-top: 1px solid #eee5d9;
+}
+
+.notification-item div {
+    display: grid;
+    gap: 5px;
+}
+
+.notification-item small {
+    color: #74695d;
+    font-size: 12px;
+}
+
+.notification-item .button-outline {
+    min-height: 34px;
+    padding: 6px 11px;
+    font-size: 11px;
+}
+
+@media (max-width: 560px) {
+    .notification-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
