@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS users (
     status ENUM('active', 'pending', 'suspended') NOT NULL DEFAULT 'active',
     email_verified_at DATETIME NULL,
     mfa_enabled TINYINT(1) NOT NULL DEFAULT 0,
+    is_super_admin TINYINT(1) NOT NULL DEFAULT 0,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
