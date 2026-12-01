@@ -93,6 +93,24 @@ $csrfToken = Csrf::token();
                 <p class="form-feedback" id="timeoff-feedback" role="status"></p>
             </section>
         </div>
+        <section class="app-card" id="admin-access-panel">
+            <p class="eyebrow">SECURITY / ADMIN ACCESS</p>
+            <h2>Admin permissions</h2>
+            <form class="app-form" id="admin-permissions-form">
+                <label>Admin account<select name="admin_id" id="admin-user-select" required><option value="">Loading Admin accounts…</option></select></label>
+                <div class="permission-grid">
+                    <label class="checkbox-label"><input type="checkbox" name="permissions" value="dashboard.view"> Dashboard view</label>
+                    <label class="checkbox-label"><input type="checkbox" name="permissions" value="appointments.view"> Appointments view</label>
+                    <label class="checkbox-label"><input type="checkbox" name="permissions" value="appointments.manage"> Manage appointments</label>
+                    <label class="checkbox-label"><input type="checkbox" name="permissions" value="services.manage"> Manage services</label>
+                    <label class="checkbox-label"><input type="checkbox" name="permissions" value="barbers.manage"> Manage Barbers</label>
+                    <label class="checkbox-label"><input type="checkbox" name="permissions" value="community.moderate"> Moderate Community</label>
+                    <label class="checkbox-label"><input type="checkbox" name="permissions" value="media.manage"> Manage media</label>
+                </div>
+                <button class="button button-gold" type="submit">Save permissions</button>
+            </form>
+            <p class="form-feedback" id="admin-permissions-feedback" role="status"></p>
+        </section>
         <section class="app-card">
             <p class="eyebrow">MEDIA LIBRARY</p>
             <h2>Publish media</h2>
