@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Lamarti\\Security;
+namespace Lamarti\Security;
 
 /**
  * Provides session-bound CSRF tokens for state-changing forms and requests.
