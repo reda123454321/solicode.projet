@@ -141,7 +141,7 @@ try {
 
     // Admin dashboard overview.
     if ($method === 'GET' && $path === 'admin/overview') {
-        Auth::requireRole('admin');
+        $requirePermission('dashboard.view');
         $overview = [
             'clients' => (int) Connection::get()->query("SELECT COUNT(*) FROM users WHERE role = 'client'")->fetchColumn(),
             'barbers' => (int) Connection::get()->query('SELECT COUNT(*) FROM barber_profiles WHERE is_active = 1')->fetchColumn(),
@@ -154,7 +154,7 @@ try {
     }
 
     if ($method === 'GET' && $path === 'admin/appointments') {
-        Auth::requireRole('admin');
+        $requirePermission('appointments.view');
         $statement = Connection::get()->query(
             'SELECT a.id, a.starts_at, a.ends_at, a.status, a.payment_status,
                     u.full_name AS client_name, u.email AS client_email,
@@ -170,7 +170,7 @@ try {
 
     if ($method === 'PATCH' && preg_match('#^admin/appointments/(\d+)/status$#', $path, $matches)) {
         $requireCsrf();
-        $admin = Auth::requireRole('admin');
+        $admin = $requirePermission('appointments.manage');
         $appointmentId = (int) $matches[1];
         $newStatus = (string) ($input['status'] ?? '');
         $allowed = ['confirmed', 'completed', 'cancelled', 'no_show'];
@@ -223,7 +223,7 @@ try {
     // Admin creates service records; localized details and prices are provided by the owner.
     if ($method === 'POST' && $path === 'admin/services') {
         $requireCsrf();
-        Auth::requireRole('admin');
+        $requirePermission('services.manage');
         $slug = strtolower(trim((string) ($input['slug'] ?? '')));
         $name = trim((string) ($input['name_en'] ?? ''));
         $duration = filter_var($input['duration_minutes'] ?? null, FILTER_VALIDATE_INT);
@@ -259,7 +259,7 @@ try {
 
     if ($method === 'POST' && $path === 'admin/barbers') {
         $requireCsrf();
-        Auth::requireRole('admin');
+        $requirePermission('barbers.manage');
         $name = trim((string) ($input['display_name'] ?? ''));
         if ($name === '' || mb_strlen($name) > 160) {
             JsonResponse::error('Enter a valid Barber display name.', 422);
@@ -279,7 +279,7 @@ try {
 
     if ($method === 'POST' && preg_match('#^admin/barbers/(\\d+)/availability$#', $path, $matches)) {
         $requireCsrf();
-        Auth::requireRole('admin');
+        $requirePermission('barbers.manage');
         $barberId = (int) $matches[1];
         $weekday = filter_var($input['weekday'] ?? null, FILTER_VALIDATE_INT);
         $starts = (string) ($input['starts_at'] ?? '');
@@ -313,7 +313,7 @@ try {
 
     if ($method === 'POST' && preg_match('#^admin/barbers/(\\d+)/time-off$#', $path, $matches)) {
         $requireCsrf();
-        Auth::requireRole('admin');
+        $requirePermission('barbers.manage');
         $barberId = (int) $matches[1];
         $starts = (string) ($input['starts_at'] ?? '');
         $ends = (string) ($input['ends_at'] ?? '');
@@ -341,7 +341,7 @@ try {
     // Admin media upload validates the actual file signature and stores binaries outside public/.
     if ($method === 'POST' && $path === 'admin/media') {
         $requireCsrf();
-        $admin = Auth::requireRole('admin');
+        $admin = $requirePermission('media.manage');
 
         if (!isset($_FILES['media_file']) || !is_uploaded_file($_FILES['media_file']['tmp_name'])) {
             JsonResponse::error('Choose a media file to upload.', 422);
@@ -432,7 +432,7 @@ try {
     }
 
     if ($method === 'GET' && $path === 'admin/media') {
-        Auth::requireRole('admin');
+        $requirePermission('media.manage');
         $statement = Connection::get()->query(
             'SELECT id, category, mime_type, file_size, width, height, status, created_at
              FROM media_assets ORDER BY created_at DESC LIMIT 200'
@@ -613,7 +613,7 @@ try {
     }
 
     if ($method === 'GET' && $path === 'admin/community/posts') {
-        Auth::requireRole('admin');
+        $requirePermission('community.moderate');
         $statement = Connection::get()->query(
             'SELECT p.id, p.body, p.status, p.created_at, u.full_name AS author_name
              FROM community_posts p INNER JOIN users u ON u.id = p.author_id
@@ -625,7 +625,7 @@ try {
 
     if ($method === 'PATCH' && preg_match('#^admin/community/posts/(\\d+)/moderation$#', $path, $matches)) {
         $requireCsrf();
-        $admin = Auth::requireRole('admin');
+        $admin = $requirePermission('community.moderate');
         $postId = (int) $matches[1];
         $status = (string) ($input['status'] ?? '');
         if (!in_array($status, ['published', 'hidden', 'removed'], true)) {
