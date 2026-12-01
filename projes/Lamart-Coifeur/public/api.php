@@ -75,6 +75,92 @@ try {
         $stmt->execute([$id,(int)$user['id']]);
         respond(['ok'=>true,'message'=>'Notification marked as read.']);
     }
+    if ($action === 'community_comment') {
+        $user=require_login();
+        $postId=(int)($_POST['post_id'] ?? 0);
+        $body=trim((string)($_POST['body'] ?? ''));
+        if ($postId<1 || $body==='' || mb_strlen($body)>2000) respond(['ok'=>false,'message'=>'Enter a valid comment.'],422);
+        $check=db()->prepare("SELECT id FROM community_posts WHERE id=? AND status='published'");
+        $check->execute([$postId]);
+        if (!$check->fetch()) respond(['ok'=>false,'message'=>'Post not found.'],404);
+        $stmt=db()->prepare('INSERT INTO community_comments (post_id,author_user_id,body) VALUES (?,?,?)');
+        $stmt->execute([$postId,(int)$user['id'],$body]);
+        respond(['ok'=>true,'message'=>'Comment added.']);
+    }
+    if ($action === 'community_reaction') {
+        $user=require_login();
+        $postId=(int)($_POST['post_id'] ?? 0);
+        $reaction=(string)($_POST['reaction'] ?? 'like');
+        if ($postId<1 || !in_array($reaction,['like','love','fire'],true)) respond(['ok'=>false,'message'=>'Invalid reaction.'],422);
+        $check=db()->prepare("SELECT id FROM community_posts WHERE id=? AND status='published'");
+        $check->execute([$postId]);
+        if (!$check->fetch()) respond(['ok'=>false,'message'=>'Post not found.'],404);
+        $existing=db()->prepare('SELECT reaction FROM community_reactions WHERE post_id=? AND user_id=?');
+        $existing->execute([$postId,(int)$user['id']]);
+        if ($existing->fetch()) {
+            $del=db()->prepare('DELETE FROM community_reactions WHERE post_id=? AND user_id=?');
+            $del->execute([$postId,(int)$user['id']]);
+            respond(['ok'=>true,'message'=>'Reaction removed.']);
+        }
+        $ins=db()->prepare('INSERT INTO community_reactions (post_id,user_id,reaction) VALUES (?,?,?)');
+        $ins->execute([$postId,(int)$user['id'],$reaction]);
+        respond(['ok'=>true,'message'=>'Reaction added.']);
+    }
+    if ($action === 'community_report') {
+        $user=require_login();
+        $postId=(int)($_POST['post_id'] ?? 0);
+        $reason=trim((string)($_POST['reason'] ?? ''));
+        if ($postId<1 || mb_strlen($reason)<5 || mb_strlen($reason)>500) respond(['ok'=>false,'message'=>'Please provide a short report reason.'],422);
+        $stmt=db()->prepare("INSERT INTO community_reports (post_id,reporter_user_id,reason) SELECT id,?,? FROM community_posts WHERE id=? AND status='published'");
+        $stmt->execute([(int)$user['id'],$reason,$postId]);
+        if (!$stmt->rowCount()) respond(['ok'=>false,'message'=>'Post not found.'],404);
+        respond(['ok'=>true,'message'=>'Report sent to Admin moderation.']);
+    }
+    if ($action === 'community_share') {
+        $postId=(int)($_POST['post_id'] ?? 0);
+        $stmt=db()->prepare("UPDATE community_posts SET share_count=share_count+1 WHERE id=? AND status='published'");
+        $stmt->execute([$postId]);
+        if (!$stmt->rowCount()) respond(['ok'=>false,'message'=>'Post not found.'],404);
+        respond(['ok'=>true,'message'=>'Share recorded.']);
+    }
+    if ($action === 'media_upload') {
+        $user=require_login();
+        $category=(string)($_POST['category'] ?? '');
+        $allowedCategories=['photo','before_after','tutorial','video'];
+        if (!in_array($category,$allowedCategories,true)) respond(['ok'=>false,'message'=>'Choose a valid media category.'],422);
+        if (!isset($_FILES['media']) || $_FILES['media']['error']!==UPLOAD_ERR_OK) respond(['ok'=>false,'message'=>'Choose a file to upload.'],422);
+        $file=$_FILES['media'];
+        $isVideo=$category==='video';
+        $maxSize=$isVideo?52428800:12582912;
+        if ($file['size']<1 || $file['size']>$maxSize) respond(['ok'=>false,'message'=>'File size exceeds the allowed limit.'],422);
+        $finfo=new finfo(FILEINFO_MIME_TYPE);
+        $mime=$finfo->file($file['tmp_name']);
+        $allowedMimes=$isVideo?['video/mp4'=>'mp4','video/webm'=>'webm']:['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'];
+        if (!isset($allowedMimes[$mime])) respond(['ok'=>false,'message'=>'This file type is not allowed.'],422);
+        if (!$isVideo) {
+            $imageInfo=@getimagesize($file['tmp_name']);
+            if (!$imageInfo || $imageInfo[0]>6000 || $imageInfo[1]>6000) respond(['ok'=>false,'message'=>'Image dimensions are invalid or too large.'],422);
+        }
+        $storage=dirname(__DIR__).'/storage/media';
+        if (!is_dir($storage) && !mkdir($storage,0700,true) && !is_dir($storage)) respond(['ok'=>false,'message'=>'Media storage is unavailable.'],500);
+        $key=bin2hex(random_bytes(24)).'.'.$allowedMimes[$mime];
+        if (!move_uploaded_file($file['tmp_name'],$storage.'/'.$key)) respond(['ok'=>false,'message'=>'Unable to store uploaded media.'],500);
+        $status=$user['role']==='admin'?'published':'pending';
+        $stmt=db()->prepare('INSERT INTO media_items (owner_user_id,category,storage_key,mime_type,file_size,visibility,status) VALUES (?,?,?,?,?,\'public\',?)');
+        $stmt->execute([(int)$user['id'],$category,$key,$mime,(int)$file['size'],$status]);
+        $mediaId=(int)db()->lastInsertId();
+        $body=trim((string)($_POST['body'] ?? ''));
+        if ($body!=='') {
+            $postType=$category==='photo'?'photo':($category==='video'?'video':$category);
+            $postStatus=$user['role']==='admin'?'published':'pending';
+            $post=db()->prepare('INSERT INTO community_posts (author_user_id,body,post_type,status) VALUES (?,?,?,?)');
+            $post->execute([(int)$user['id'],$body,$postType,$postStatus]);
+            $postId=(int)db()->lastInsertId();
+            $link=db()->prepare('INSERT INTO community_post_media (post_id,media_id) VALUES (?,?)');
+            $link->execute([$postId,$mediaId]);
+        }
+        respond(['ok'=>true,'message'=>$status==='published'?'Media uploaded and published.':'Media uploaded and waiting for Admin moderation.']);
+    }
     if ($action === 'community') {
         $user=require_login();
         $body=trim((string)($_POST['body'] ?? ''));
@@ -156,6 +242,16 @@ try {
             if (!$stmt->rowCount()) respond(['ok'=>false,'message'=>'Post not found or unchanged.'],404);
             audit('community.post_moderated','community_post',$id);
             respond(['ok'=>true,'message'=>'Community post moderation saved.']);
+        }
+        if ($action === 'admin_media_status') {
+            $id=(int)($_POST['media_id'] ?? 0);
+            $status=(string)($_POST['status'] ?? '');
+            if ($id<1 || !in_array($status,['published','hidden','removed'],true)) respond(['ok'=>false,'message'=>'Invalid media moderation action.'],422);
+            $stmt=db()->prepare('UPDATE media_items SET status=? WHERE id=?');
+            $stmt->execute([$status,$id]);
+            if (!$stmt->rowCount()) respond(['ok'=>false,'message'=>'Media not found or unchanged.'],404);
+            audit('media.moderated','media_item',$id);
+            respond(['ok'=>true,'message'=>'Media moderation saved.']);
         }
         if ($action === 'admin_contact_status') {
             $id=(int)($_POST['message_id'] ?? 0);
