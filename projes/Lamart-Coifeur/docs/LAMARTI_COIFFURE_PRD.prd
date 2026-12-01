@@ -1,0 +1,806 @@
+# LAMARTI COIFFURE --- Product Requirements Document (PRD)
+
+**Product:** LAMARTI COIFFURE\
+**Document type:** Product Requirements Document\
+**Version:** 1.0\
+**Date:** 2026-12-01\
+**Status:** Requirements approved; detailed technical decisions and
+implementation pending\
+**Implementation gate:** The owner must explicitly say **START** before
+coding begins.
+
+------------------------------------------------------------------------
+
+# 1. Executive summary
+
+LAMARTI COIFFURE is a premium digital platform for a barbershop. It will
+provide a public-facing brand experience, online appointment booking,
+customer accounts, Barber profiles and management, a full community, and
+media publishing.
+
+The platform must deliver a realistic luxury visual experience while
+maintaining strong authentication and authorization, reliable booking
+integrity, optimized media delivery, and a maintainable architecture.
+
+The platform accepts payment **in cash at the shop only**. It does not
+provide online payments.
+
+# 2. Product vision and objectives
+
+## 2.1 Vision
+
+Create a polished, trusted, high-performance barbershop platform that
+makes it easy for clients to discover services, select a Barber, book
+appointments, follow content, and interact with the brand.
+
+## 2.2 Objectives
+
+-   Make appointment booking straightforward and reliable.
+-   Give Admins a central place to manage Barbers, services,
+    appointments, content, and platform operations.
+-   Support multiple Admin accounts securely.
+-   Provide a rich Community and Media experience.
+-   Deliver Email, In-App, and SMS notifications.
+-   Support English, French, and Arabic, including correct Arabic RTL
+    behavior.
+-   Protect personal data, accounts, bookings, and uploaded media.
+-   Keep pages responsive and media efficient on slower connections.
+-   Build a system that can be tested, monitored, maintained, and
+    extended.
+
+## 2.3 Non-goals and explicit exclusions
+
+-   No online payment gateway, card checkout, or online collection of
+    payment details.
+-   No loyalty points, rewards, or loyalty program.
+-   No separate Barber dashboard. Admin manages Barbers.
+-   No promise of literal zero latency or absolute immunity from
+    attacks.
+-   No technology choice should be imposed before inspecting the
+    existing repository and constraints.
+
+# 3. Users, roles, and permissions
+
+## 3.1 Client
+
+Clients are the customers using the platform.
+
+Expected capabilities, subject to detailed flow design:
+
+-   Browse public information, services, Barbers, and media.
+-   Create and manage their own account.
+-   Book an appointment online.
+-   View their own appointments and relevant status.
+-   Request permitted cancellation or rescheduling.
+-   Receive booking notifications.
+-   Participate in permitted Community interactions.
+-   Manage profile and notification preferences.
+
+Clients must not access another Client's private account, booking, or
+personal data.
+
+## 3.2 Barber
+
+Barber is a recognized role in the product and can have a profile and
+schedule managed by Admin.
+
+Confirmed constraint:
+
+-   Barbers do **not** receive a separate dashboard.
+-   Admin manages Barber records, profiles, availability, and related
+    operational information.
+
+Any Barber-specific self-service access is outside the currently
+approved scope unless explicitly approved later.
+
+## 3.3 Admin
+
+The system supports **multiple independent Admin accounts**, not a
+single hard-coded administrator.
+
+Admin capabilities include managing:
+
+-   Clients and accounts, within authorized scope.
+-   Barber profiles and schedules.
+-   Services, descriptions, durations, prices, and availability.
+-   Appointments and their statuses.
+-   Community content and moderation.
+-   Photos, Before/After items, tutorials, and videos.
+-   Reviews if the review feature is approved in detailed scope.
+-   Platform settings and operational information.
+-   Admin accounts and permissions, according to the final access model.
+-   Security-relevant audit history.
+
+Admin access must be protected by strong authentication and MFA.
+
+## 3.4 Authorization requirements
+
+-   Use server-side role-based access control (RBAC).
+-   Check authorization on every protected API/action, not only in the
+    UI.
+-   Enforce resource ownership and record-level permissions.
+-   Apply least privilege.
+-   Prevent users from changing their own role or escalating privileges.
+-   Record sensitive administrative actions in audit logs.
+-   Define granular Admin permission levels during technical planning;
+    do not assume every Admin must have unrestricted access.
+
+# 4. Product scope and functional requirements
+
+## 4.1 Public website and navigation
+
+The site must present the LAMARTI COIFFURE brand and its services in a
+polished, premium way.
+
+Navigation requirements:
+
+-   Use a three-line hamburger icon to open the navigation menu.
+-   Menu behavior must work on mobile and desktop layouts as designed.
+-   Provide a navigation/back-step control labeled **Back** with a
+    left-pointing arrow.
+-   The Back control must follow actual navigation or flow history; it
+    must not send users to an unrelated fixed page.
+-   Ensure keyboard accessibility and clear focus states.
+
+## 4.2 Visual identity and experience
+
+Approved palette:
+
+  Token   Color       Intended use
+  ------- ----------- ---------------------------------------------------
+  Black   `#090909`   Main dark surfaces/backgrounds
+  Ivory   `#F5F1E8`   Text and light surfaces
+  Gold    `#D4A64F`   Buttons and interactive accents, used selectively
+
+Visual direction:
+
+-   Premium, modern, realistic, refined luxury barbershop aesthetic.
+-   Professional 3D effects and purposeful animations.
+-   Coordinated colors, spacing, typography, and image treatment.
+-   Avoid generic or obviously AI-generated visual styling.
+-   Keep animation smooth and restrained; provide reduced-motion
+    support.
+-   Gold should not be used indiscriminately for large areas or ordinary
+    body text.
+-   Maintain strong text contrast and clear interaction states.
+
+## 4.3 Services and pricing
+
+The platform should support a manageable service catalog.
+
+Expected service data:
+
+-   Service name and localized labels.
+-   Description and localized description.
+-   Price.
+-   Duration.
+-   Active/inactive status.
+-   Optional associated media.
+-   Any booking buffer or service-specific rules, if required.
+
+Admin manages services and prices. Final service list, prices,
+durations, and rules must be supplied or confirmed by the owner.
+
+## 4.4 Barber profiles and schedules
+
+Admin manages Barber information.
+
+Expected data and behavior:
+
+-   Barber profile and display information.
+-   Portfolio or associated work, where approved.
+-   Working days and hours.
+-   Breaks and days off.
+-   Leave or exceptional unavailability.
+-   Appointment availability based on schedule and service duration.
+
+No separate Barber dashboard is included.
+
+## 4.5 Online appointment booking
+
+A full online booking system is required.
+
+Expected Client flow:
+
+1.  Browse available services.
+2.  Select a service.
+3.  Select a Barber, if the service/booking rules require or allow it.
+4.  Select a date.
+5.  See only valid available time slots.
+6.  Select a time.
+7.  Review booking details.
+8.  Submit the booking.
+9.  Receive the appropriate booking status and notifications.
+10. View the appointment in the Client's account.
+
+Admin must be able to review and manage appointments.
+
+### Booking integrity requirements
+
+-   Availability is calculated on the server.
+-   The server must not trust availability or price values supplied by
+    the browser.
+-   Prevent overlapping appointments and double booking.
+-   Use transactions, unique/exclusion constraints, locking, or another
+    suitable concurrency-safe mechanism for the selected database.
+-   Recheck availability at booking submission time.
+-   Account for Barber working hours, breaks, days off, service
+    duration, buffers, existing appointments, and shop closures.
+-   Use the shop's configured timezone consistently.
+-   Define how long a pending slot is held, if pending/manual
+    confirmation is used.
+-   Record status changes and relevant actors.
+-   Make cancellation and rescheduling follow explicit business rules.
+
+### Appointment statuses
+
+Initial proposed status vocabulary:
+
+-   `Pending`
+-   `Confirmed`
+-   `Completed`
+-   `Cancelled`
+-   `No-show`
+
+The final transition rules, including who can perform each transition,
+must be documented before implementation.
+
+### Business rules still to confirm
+
+-   Whether new bookings are automatically confirmed or require Admin
+    confirmation.
+-   Cancellation and rescheduling deadline.
+-   Minimum advance booking time and maximum booking horizon.
+-   Appointment buffer rules.
+-   No-show policy.
+-   Whether a Client can book multiple appointments in one request.
+-   Whether a Barber can be selected by the Client or assigned by Admin.
+-   Shop opening hours, holidays, and timezone.
+
+## 4.6 Payment
+
+Confirmed payment policy:
+
+-   Payment is **cash inside the shop only**.
+-   No online payment processing.
+-   No card details or online payment checkout.
+-   Booking confirmation must not imply that online payment has been
+    collected.
+-   If payment status is tracked, it should be represented separately
+    from appointment status and updated by authorized staff.
+
+## 4.7 Notifications
+
+Required channels:
+
+1.  Email
+2.  In-App
+3.  SMS
+
+Potential event triggers include:
+
+-   Booking created.
+-   Booking confirmed.
+-   Booking changed or rescheduled.
+-   Booking cancelled.
+-   Appointment reminder.
+-   Other important Admin/client events approved in the detailed
+    notification matrix.
+
+Requirements:
+
+-   Use background jobs/queues for delivery.
+-   Do not block booking API responses while waiting for third-party
+    delivery.
+-   Implement retries with limits and appropriate backoff.
+-   Track delivery state and failures.
+-   Use idempotency/deduplication to avoid duplicate messages.
+-   Respect notification preferences and SMS consent requirements.
+-   Keep provider API keys and credentials server-side.
+-   Avoid placing unnecessary sensitive personal data in messages.
+
+The exact provider, templates, reminder timing, retry policy, and
+delivery budget remain to be selected.
+
+## 4.8 Community
+
+A **full Community** experience is approved.
+
+The Community should be planned to support an appropriate set of social
+features, potentially including:
+
+-   Posts.
+-   Comments.
+-   Likes/reactions.
+-   Sharing.
+-   Photo and video posts.
+-   Reporting content.
+-   Admin moderation and removal.
+-   Abuse and spam controls.
+
+The exact interaction matrix, post visibility, editing/deletion rules,
+moderation workflow, and notification behavior must be finalized in
+detailed scope. Do not assume every possible social-network feature is
+automatically required.
+
+## 4.9 Media
+
+Approved media categories:
+
+-   Photos.
+-   Before/After content.
+-   Tutorials.
+-   Videos.
+
+Media requirements:
+
+-   Admin-controlled publishing and management.
+-   Safe upload validation.
+-   File size, type, dimensions, and duration limits.
+-   Unique, non-guessable object names.
+-   Image/video processing outside the main request lifecycle.
+-   Thumbnails and responsive image variants.
+-   Lazy loading when media approaches the viewport.
+-   WebP/AVIF where suitable.
+-   CDN delivery for appropriate public assets.
+-   Access control and signed URLs for private media.
+-   Adaptive bitrate streaming for video where supported by the selected
+    service.
+-   Moderation and removal workflows for Community uploads.
+
+### Media storage model
+
+-   Store image/video binaries in object storage or a suitable media
+    platform.
+-   Store media metadata, ownership, status, dimensions, duration, and
+    storage references in the database.
+-   Do not store large media binaries directly in the primary relational
+    database.
+-   Use a CDN for efficient delivery where appropriate.
+-   Keep private media protected by authorization rather than treating
+    an obscure URL as sufficient protection.
+
+## 4.10 Reviews and ratings --- proposed, not yet approved
+
+Reviews and ratings were suggested during planning but were not
+explicitly confirmed by the owner.
+
+If approved later, recommended controls include:
+
+-   Only eligible Clients with a completed appointment can submit a
+    review.
+-   Prevent duplicate or abusive reviews according to policy.
+-   Provide moderation/reporting.
+-   Define whether reviews are attached to a Barber, service, or overall
+    shop.
+
+Do not implement this feature until its scope is confirmed.
+
+## 4.11 Other proposed features --- not yet approved
+
+The following were suggested but are not confirmed requirements:
+
+-   Favorites.
+-   Following Barbers.
+-   Search and advanced filters.
+-   Offers and discounts.
+-   Customer appointment history beyond basic booking visibility.
+-   Shop map/location integration.
+-   Customer-facing analytics or advanced reporting.
+-   Additional Community sharing/reaction types.
+
+Evaluate each against business value, implementation cost, privacy, and
+project schedule before adding it to scope.
+
+# 5. Localization and internationalization
+
+Required languages:
+
+-   English.
+-   French.
+-   Arabic.
+
+Requirements:
+
+-   Centralized translation resources; avoid hard-coded interface text.
+-   Language selection and persistence.
+-   Localized date, time, and number formatting.
+-   Arabic right-to-left layout.
+-   Correct direction-aware icons, alignment, spacing, and navigation
+    behavior.
+-   Ensure mixed Arabic/Latin text and numbers render correctly.
+-   Localize validation messages, notifications, emails, and relevant
+    content.
+-   Define fallback language behavior.
+-   Test every key flow in all three languages.
+
+# 6. Security and privacy requirements
+
+Security is a core product requirement, not a final polishing task.
+
+## 6.1 Authentication and passwords
+
+-   Use a secure, established authentication implementation.
+-   Hash passwords using Argon2id or an equally appropriate modern
+    password-hashing algorithm and configuration.
+-   Never store plaintext passwords.
+-   Support secure password reset.
+-   Verify email where appropriate.
+-   Apply login and recovery rate limits.
+-   Avoid account enumeration in authentication and recovery responses.
+-   Use MFA for Admin accounts.
+-   Define safe MFA recovery and Admin account recovery procedures.
+
+## 6.2 Sessions and tokens
+
+-   Use secure session management appropriate to the architecture.
+-   For cookie sessions, use `HttpOnly`, `Secure` in production, and an
+    appropriate `SameSite` policy.
+-   Protect session lifecycle, rotation, expiration, and logout.
+-   Do not store privileged secrets in browser-accessible storage.
+-   Apply CSRF protections when the authentication model requires them.
+
+## 6.3 Authorization
+
+-   Enforce RBAC and resource-level authorization on the server.
+-   Deny by default.
+-   Apply least privilege.
+-   Validate ownership for Client resources.
+-   Restrict Admin operations according to permissions.
+-   Prevent IDOR/BOLA and privilege escalation.
+-   Test direct API access, not only visible UI paths.
+
+## 6.4 Application and API security
+
+-   Validate and normalize all untrusted input on the server.
+-   Use parameterized queries or safe ORM operations.
+-   Prevent SQL injection.
+-   Apply context-aware output encoding and appropriate XSS protections.
+-   Configure secure CORS rules.
+-   Use CSRF defenses where applicable.
+-   Apply rate limits and abuse controls.
+-   Use secure HTTP headers.
+-   Keep dependencies updated and scan for known vulnerabilities.
+-   Store secrets in environment/secret management, never in source
+    control or frontend bundles.
+-   Avoid leaking stack traces, secrets, or personal data in errors and
+    logs.
+
+## 6.5 Upload security
+
+-   Verify file signatures, not only file extensions or client-supplied
+    MIME types.
+-   Allow only necessary file formats.
+-   Enforce size, dimensions, and video-duration limits.
+-   Generate unique storage names.
+-   Prevent executable content from being served as active application
+    content.
+-   Scan or safely process files where appropriate.
+-   Remove unnecessary EXIF metadata from images, especially location
+    metadata.
+-   Protect private media with authorization and signed URLs.
+-   Rate-limit uploads and prevent storage abuse.
+
+## 6.6 Audit logs
+
+Record security-relevant events, such as:
+
+-   Admin login and MFA events.
+-   Admin account and permission changes.
+-   Sensitive changes to services, prices, Barber schedules, and
+    appointments.
+-   Community moderation actions.
+-   Important security configuration changes.
+
+Audit logs should be access-controlled, tamper-resistant to a reasonable
+operational standard, and should not store passwords, tokens, or
+unnecessary sensitive data.
+
+## 6.7 Backups and recovery
+
+-   Schedule database backups.
+-   Define retention and encryption requirements.
+-   Back up media metadata and ensure object storage recovery/versioning
+    strategy is understood.
+-   Test restoration periodically.
+-   Define recovery time and recovery point objectives based on budget
+    and business needs.
+-   Document incident and recovery procedures.
+
+# 7. Database and backend architecture requirements
+
+The final technology must be selected after repository inspection.
+
+Required design principles:
+
+-   Use a suitable relational database for core structured business data
+    unless repository constraints justify another approach.
+-   Use schema migrations and version control.
+-   Add foreign keys and constraints for data integrity.
+-   Add indexes based on query patterns.
+-   Use connection pooling.
+-   Use transactions for multi-step critical operations.
+-   Make booking concurrency safe.
+-   Paginate large lists.
+-   Avoid N+1 queries.
+-   Avoid duplicate and unnecessary requests.
+-   Monitor slow queries, connection pool saturation, and database
+    errors.
+-   Cache appropriate read-heavy data only where beneficial.
+-   Use Redis only if its operational cost and use case are justified.
+-   Keep media binaries out of the primary relational database.
+-   Separate background processing from user-facing request handling.
+
+# 8. Performance and scalability requirements
+
+## 8.1 Frontend
+
+-   Lazy-load below-the-fold images and media.
+-   Load media when it approaches the viewport, not all at initial page
+    load.
+-   Use responsive image sizes and modern formats.
+-   Use thumbnails and blur/skeleton placeholders.
+-   Avoid layout shifts by reserving image dimensions/aspect ratios.
+-   Split bundles and load routes/components on demand.
+-   Minimize unnecessary JavaScript and expensive rendering.
+-   Debounce search inputs.
+-   Paginate or use cursor-based loading for long feeds and lists.
+-   Avoid unnecessary animation work and support reduced motion.
+
+## 8.2 Backend
+
+-   Keep API responses small and predictable.
+-   Compress responses where appropriate.
+-   Use connection pooling and efficient queries.
+-   Use caching with clear invalidation rules.
+-   Process images, videos, and notifications in background jobs.
+-   Use timeouts, retries, and idempotency for external services.
+-   Protect the system from abusive traffic and request floods.
+
+## 8.3 Media delivery
+
+-   Object storage for media files.
+-   Database stores metadata and references.
+-   CDN for suitable public media and static assets.
+-   Responsive image transformations.
+-   Lazy loading.
+-   Adaptive bitrate video streaming where supported.
+-   Signed, expiring access URLs for private media.
+
+## 8.4 Reliability and monitoring
+
+Monitor:
+
+-   API latency and error rates.
+-   Database query latency and pool usage.
+-   Queue depth and job failures.
+-   Notification delivery rates.
+-   Storage use and upload failures.
+-   CDN/cache behavior where observable.
+-   Authentication failures and suspicious activity.
+-   Booking conflicts and rejected attempts.
+
+"Zero lag" is not a technically honest guarantee. The requirement is to
+minimize avoidable latency, measure real user experience, and test under
+realistic load.
+
+# 9. Quality targets and acceptance measurements
+
+These are target thresholds to validate in a production-like
+environment:
+
+  Metric                                   Target
+  --------------------------- -------------------
+  Lighthouse Performance                      90+
+  Lighthouse Accessibility                    95+
+  Lighthouse Best Practices                   95+
+  Lighthouse SEO                              95+
+  LCP                           under 2.5 seconds
+  INP                                under 200 ms
+  CLS                                   under 0.1
+
+Testing must document device, network, browser, route, test data, and
+environment. Targets should be reviewed against real-world performance
+and not treated as guaranteed scores on every device.
+
+# 10. Accessibility, compatibility, and responsive behavior
+
+-   Support keyboard navigation.
+-   Provide visible focus indicators.
+-   Use semantic HTML and accessible labels.
+-   Maintain sufficient contrast.
+-   Ensure dialogs and menus are keyboard-operable.
+-   Respect reduced-motion preferences.
+-   Provide useful form errors and announcements.
+-   Test mobile, tablet, and desktop layouts.
+-   Test current supported browsers.
+-   Ensure Arabic RTL and mixed-direction content are usable.
+
+# 11. Analytics and operational administration
+
+Admin dashboard requirements should include operational management for
+the approved scope:
+
+-   Overview of relevant business activity.
+-   Appointment management.
+-   Service management.
+-   Barber management.
+-   Client management.
+-   Multiple Admin account and permission management.
+-   Community moderation.
+-   Media management.
+-   Security/audit log access for authorized Admins.
+
+Advanced analytics, exports, and custom reporting should be scoped after
+core operational needs are defined.
+
+# 12. Integrations and external services
+
+Likely integration categories:
+
+-   Email delivery provider.
+-   SMS provider.
+-   Object storage/media processing.
+-   CDN.
+-   Optional cache and background queue infrastructure.
+-   Monitoring and error tracking.
+
+The specific vendors must be chosen after checking the existing stack,
+deployment region, costs, data protection requirements, and available
+credentials. No provider is preselected by this PRD.
+
+# 13. Data entities --- initial conceptual model
+
+The following is a conceptual starting point, not a finalized schema:
+
+-   User
+-   Role / Permission
+-   Admin membership or Admin permission assignment
+-   Client profile
+-   Barber profile
+-   Barber working hours
+-   Barber break / time off
+-   Service
+-   Appointment
+-   Appointment status history
+-   Payment record or cash-payment status, if operational tracking is
+    required
+-   Notification
+-   Notification delivery attempt
+-   Community post
+-   Comment
+-   Reaction
+-   Media asset
+-   Media processing job
+-   Content report / moderation action
+-   Audit log
+-   Localization/translation resources
+
+The final schema, indexes, constraints, deletion behavior, and
+relationship cardinalities must be designed after repository and
+business-rule review.
+
+# 14. Risks and mitigations
+
+  -----------------------------------------------------------------------
+  Risk                                Mitigation
+  ----------------------------------- -----------------------------------
+  Double booking                      Server-side availability checks
+                                      plus database concurrency
+                                      protection
+
+  Admin account compromise            MFA, least privilege, rate limits,
+                                      audit logs
+
+  Unauthorized access                 Server-side RBAC and resource-level
+                                      checks
+
+  Heavy media slowing pages           Object storage, CDN, lazy loading,
+                                      responsive variants
+
+  Database overload                   Pooling, indexing, pagination,
+                                      query review, monitoring
+
+  Notification provider failure       Background jobs, retries, delivery
+                                      status, deduplication
+
+  Upload abuse                        File signature validation, size
+                                      limits, processing, rate limits
+
+  Arabic layout defects               RTL-first testing across all key
+                                      flows
+
+  Uncontrolled scope growth           Separate approved requirements from
+                                      proposed features
+
+  Overengineering                     Choose technologies based on actual
+                                      repository and measured needs
+  -----------------------------------------------------------------------
+
+# 15. Open questions before implementation
+
+The product direction is approved, but these operational and technical
+details remain to be confirmed:
+
+## Business rules
+
+1.  Shop address and timezone.
+2.  Opening hours and weekly closing days.
+3.  Public holidays and exceptional closures.
+4.  Full service catalog, prices, and durations.
+5.  Barber schedules, breaks, and time off.
+6.  Appointment buffers and minimum notice.
+7.  Maximum advance booking window.
+8.  Automatic confirmation or Admin confirmation.
+9.  Cancellation and rescheduling deadlines.
+10. No-show handling.
+11. Whether Clients choose a Barber or Admin assigns one.
+12. Notification reminder timing and SMS consent.
+
+## Product scope
+
+13. Exact Community interactions and moderation policy.
+14. Whether Reviews/Ratings are included.
+15. Whether Favorites, follows, offers, and advanced search are
+    included.
+16. Community/media visibility and privacy rules.
+17. Account deletion and data retention behavior.
+
+## Technical and operational
+
+18. Existing repository stack and current implementation state.
+19. Hosting provider and expected traffic.
+20. Database engine and migration tooling.
+21. Object storage and CDN provider.
+22. Email and SMS provider and budget.
+23. Background queue and cache choices.
+24. Backup retention and recovery objectives.
+25. Admin permission levels and MFA recovery process.
+
+# 16. Acceptance criteria
+
+The product can be considered ready for release only when:
+
+-   All approved user roles and permissions work as specified.
+-   Multiple Admin accounts work securely.
+-   Admin MFA is enabled and recovery is tested.
+-   No separate Barber dashboard exists.
+-   Clients can complete the approved booking flow.
+-   Concurrent booking tests prevent overlapping reservations.
+-   Payment is cash at the shop only; no online payment feature is
+    present.
+-   Email, In-App, and SMS notifications work with failure handling and
+    deduplication.
+-   Community and approved media types work with moderation controls.
+-   Images and videos are safely uploaded, optimized, and delivered
+    efficiently.
+-   Media is not loaded indiscriminately on initial page load.
+-   English, French, and Arabic work, including Arabic RTL.
+-   Hamburger menu and Back button behave correctly.
+-   Core pages are responsive and accessible.
+-   Security, integration, and performance tests pass at the agreed
+    thresholds.
+-   Backups and restore procedures are tested.
+-   Operational documentation is complete.
+-   No unresolved critical security or data-integrity defects remain.
+
+# 17. Start and change-control protocol
+
+**Current status: approved requirements, not implementation.**
+
+When the owner explicitly says **START**:
+
+1.  Inspect the existing repository before coding.
+2.  Identify the actual stack and existing functionality.
+3.  Compare the repository with this PRD and roadmap.
+4.  Report risks, blockers, and any decisions that must be resolved.
+5.  Finalize technical architecture based on evidence.
+6.  Implement in small, documented, testable phases.
+7.  Preserve existing work unless a reviewed change is necessary.
+8.  Report completed work, test results, and remaining risks.
+
+Any proposed feature not explicitly approved in this PRD must be treated
+as a proposal until the owner confirms it.
+
+**Final checkpoint:** LAMARTI COIFFURE is in the requirements/planning
+stage. Do not begin coding before the explicit START instruction.
