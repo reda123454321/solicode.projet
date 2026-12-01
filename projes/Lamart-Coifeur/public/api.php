@@ -166,6 +166,82 @@ try {
         JsonResponse::send(['success' => true]);
     }
 
+
+    // Only the initial super-admin can view Admin accounts and grant granular permissions.
+    if ($method === 'GET' && $path === 'admin/users') {
+        $actor = Auth::requireRole('admin');
+        if (!(bool) ($actor['is_super_admin'] ?? false)) {
+            JsonResponse::error('Only a super-admin can manage Admin access.', 403);
+        }
+        $statement = Connection::get()->query(
+            "SELECT id, full_name, email, is_super_admin FROM users WHERE role = 'admin' ORDER BY id"
+        );
+        JsonResponse::send(['success' => true, 'data' => $statement->fetchAll()]);
+    }
+
+    if ($method === 'POST' && preg_match('#^admin/users/(\\d+)/permissions$#', $path, $matches)) {
+        $requireCsrf();
+        $actor = Auth::requireRole('admin');
+        if (!(bool) ($actor['is_super_admin'] ?? false)) {
+            JsonResponse::error('Only a super-admin can grant Admin permissions.', 403);
+        }
+
+        $targetId = (int) $matches[1];
+        $permissions = $input['permissions'] ?? [];
+        $allowedPermissions = [
+            'dashboard.view',
+            'appointments.view',
+            'appointments.manage',
+            'services.manage',
+            'barbers.manage',
+            'community.moderate',
+            'media.manage',
+        ];
+
+        if (!is_array($permissions) || array_diff($permissions, $allowedPermissions)) {
+            JsonResponse::error('One or more permission keys are invalid.', 422);
+        }
+
+        $target = Connection::get()->prepare("SELECT id FROM users WHERE id = :id AND role = 'admin'");
+        $target->execute(['id' => $targetId]);
+        if (!$target->fetchColumn()) {
+            JsonResponse::error('Admin account not found.', 404);
+        }
+
+        $pdo = Connection::get();
+        $pdo->beginTransaction();
+        try {
+            $delete = $pdo->prepare('DELETE FROM admin_user_permissions WHERE user_id = :user');
+            $delete->execute(['user' => $targetId]);
+
+            $grant = $pdo->prepare(
+                'INSERT INTO admin_user_permissions (user_id, permission_id)
+                 SELECT :user, id FROM admin_permissions WHERE permission_key = :permission'
+            );
+            foreach (array_unique($permissions) as $permission) {
+                $grant->execute(['user' => $targetId, 'permission' => $permission]);
+            }
+
+            $audit = $pdo->prepare(
+                'INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, metadata)
+                 VALUES (:actor, \'admin.permissions_updated\', \'admin_user\', :entity, :metadata)'
+            );
+            $audit->execute([
+                'actor' => $actor['id'],
+                'entity' => (string) $targetId,
+                'metadata' => json_encode(['permissions' => array_values(array_unique($permissions))], JSON_THROW_ON_ERROR),
+            ]);
+            $pdo->commit();
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $exception;
+        }
+
+        JsonResponse::send(['success' => true, 'message' => 'Admin permissions updated.']);
+    }
+
     // Admin dashboard overview.
     if ($method === 'GET' && $path === 'admin/overview') {
         $requirePermission('dashboard.view');
