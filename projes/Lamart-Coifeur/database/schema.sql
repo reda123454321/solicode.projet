@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS users (
     full_name VARCHAR(160) NOT NULL,
     email VARCHAR(190) NOT NULL,
     phone VARCHAR(32) NULL,
+    sms_consent TINYINT(1) NOT NULL DEFAULT 0,
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('client', 'barber', 'admin') NOT NULL DEFAULT 'client',
     status ENUM('active', 'pending', 'suspended') NOT NULL DEFAULT 'active',
