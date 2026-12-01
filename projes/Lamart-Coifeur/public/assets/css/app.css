@@ -2,3 +2,5 @@
 html[lang=ar] body{font-family:'Noto Sans Arabic',var(--sans)}
 
 .history-back{display:inline-flex;align-items:center;gap:7px;padding:0;border:0;background:transparent;color:#a9a196;font-size:10px;letter-spacing:.08em;cursor:pointer;transition:color .2s}.history-back span:first-child{font-size:16px;color:var(--gold)}.history-back:hover:not(:disabled){color:var(--gold-bright)}.history-back:disabled{opacity:.35;cursor:not-allowed}html[dir=rtl] .history-back span:first-child{transform:scaleX(-1)}
+
+.brand{min-width:0}.brand-logo{display:block;width:124px;height:80px;object-fit:contain;object-position:left center}.footer-brand .brand-logo{width:132px;height:104px;object-position:left center}@media(max-width:760px){.brand-logo{width:102px;height:70px}.footer-brand .brand-logo{width:112px;height:88px}}
