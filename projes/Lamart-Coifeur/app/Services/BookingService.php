@@ -143,8 +143,17 @@ final class BookingService
             );
             $history->execute(['appointment' => $appointmentId, 'actor' => $clientId]);
 
-            // In-app and email are queued; SMS must wait for explicit consent/provider configuration.
-            foreach (['in_app', 'email'] as $channel) {
+            // Queue in-app and email notices. SMS is queued only after explicit Client consent.
+            $channels = ['in_app', 'email'];
+            $consentQuery = $pdo->prepare('SELECT sms_consent, phone FROM users WHERE id = :id');
+            $consentQuery->execute(['id' => $clientId]);
+            $clientContact = $consentQuery->fetch(PDO::FETCH_ASSOC);
+
+            if ($clientContact && (int) $clientContact['sms_consent'] === 1 && !empty($clientContact['phone'])) {
+                $channels[] = 'sms';
+            }
+
+            foreach ($channels as $channel) {
                 $notification = $pdo->prepare(
                     'INSERT INTO notifications (user_id, channel, event_key, payload, deduplication_key)
                      VALUES (:user, :channel, \'booking_created\', :payload, :dedupe)'
