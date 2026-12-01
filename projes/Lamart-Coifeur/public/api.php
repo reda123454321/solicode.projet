@@ -80,10 +80,20 @@ try {
     if ($action === 'signin') {
         $email=strtolower(trim((string)($_POST['email'] ?? '')));
         $password=(string)($_POST['password'] ?? '');
+        $identityHash=hash('sha256',$email.'|'.(string)($_SERVER['REMOTE_ADDR'] ?? ''));
+        $rate=db()->prepare('SELECT COUNT(*) FROM login_attempts WHERE identity_hash=? AND attempted_at > DATE_SUB(NOW(), INTERVAL 15 MINUTE)');
+        $rate->execute([$identityHash]);
+        if ((int)$rate->fetchColumn() >= 8) respond(['ok'=>false,'message'=>'Too many sign-in attempts. Try again later.'],429);
         $stmt=db()->prepare('SELECT id,full_name,email,role,password_hash,is_active FROM users WHERE email=? LIMIT 1');
         $stmt->execute([$email]);
         $user=$stmt->fetch();
-        if (!$user || !(int)$user['is_active'] || !password_verify($password,$user['password_hash'])) respond(['ok'=>false,'message'=>'Email or password is incorrect.'],422);
+        if (!$user || !(int)$user['is_active'] || !password_verify($password,$user['password_hash'])) {
+            $attempt=db()->prepare('INSERT INTO login_attempts (identity_hash) VALUES (?)');
+            $attempt->execute([$identityHash]);
+            respond(['ok'=>false,'message'=>'Email or password is incorrect.'],422);
+        }
+        $clear=db()->prepare('DELETE FROM login_attempts WHERE identity_hash=?');
+        $clear->execute([$identityHash]);
         if ($user['role']==='admin') {
             $mfa = db()->prepare('SELECT secret_nonce, secret_ciphertext, enabled FROM admin_mfa WHERE user_id = ? LIMIT 1');
             $mfa->execute([(int)$user['id']]);
