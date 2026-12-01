@@ -139,6 +139,33 @@ try {
         ], 201);
     }
 
+
+    // A Client can read only their own notifications and mark only in-app items as read.
+    if ($method === 'GET' && $path === 'notifications') {
+        $user = Auth::requireUser();
+        $statement = Connection::get()->prepare(
+            'SELECT id, channel, event_key, status, created_at
+             FROM notifications WHERE user_id = :user
+             ORDER BY created_at DESC LIMIT 100'
+        );
+        $statement->execute(['user' => $user['id']]);
+        JsonResponse::send(['success' => true, 'data' => $statement->fetchAll()]);
+    }
+
+    if ($method === 'PATCH' && preg_match('#^notifications/(\\d+)/read$#', $path, $matches)) {
+        $requireCsrf();
+        $user = Auth::requireUser();
+        $statement = Connection::get()->prepare(
+            'UPDATE notifications SET status = \'read\'
+             WHERE id = :id AND user_id = :user AND channel = \'in_app\''
+        );
+        $statement->execute(['id' => (int) $matches[1], 'user' => $user['id']]);
+        if ($statement->rowCount() === 0) {
+            JsonResponse::error('In-app notification not found or already read.', 404);
+        }
+        JsonResponse::send(['success' => true]);
+    }
+
     // Admin dashboard overview.
     if ($method === 'GET' && $path === 'admin/overview') {
         $requirePermission('dashboard.view');
