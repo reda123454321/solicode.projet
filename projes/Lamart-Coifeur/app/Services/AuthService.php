@@ -19,6 +19,7 @@ final class AuthService
         $name = trim((string) ($input['full_name'] ?? ''));
         $email = strtolower(trim((string) ($input['email'] ?? '')));
         $phone = trim((string) ($input['phone'] ?? ''));
+        $smsConsent = !empty($input['sms_consent']) ? 1 : 0;
         $password = (string) ($input['password'] ?? '');
 
         if (mb_strlen($name) < 2 || mb_strlen($name) > 160) {
@@ -39,8 +40,8 @@ final class AuthService
 
         $pdo = Connection::get();
         $statement = $pdo->prepare(
-            'INSERT INTO users (full_name, email, phone, password_hash, role, status)
-             VALUES (:name, :email, :phone, :password, \'client\', \'active\')'
+            'INSERT INTO users (full_name, email, phone, sms_consent, password_hash, role, status)
+             VALUES (:name, :email, :phone, :sms_consent, :password, \'client\', \'active\')'
         );
 
         try {
@@ -48,6 +49,7 @@ final class AuthService
                 'name' => $name,
                 'email' => $email,
                 'phone' => $phone !== '' ? $phone : null,
+                'sms_consent' => $smsConsent,
                 'password' => self::hashPassword($password),
             ]);
         } catch (\PDOException $exception) {
