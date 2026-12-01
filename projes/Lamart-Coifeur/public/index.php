@@ -34,6 +34,7 @@ $pageDescription = 'A considered grooming experience. Discover the craft, meet t
         <a href="#community" data-i18n="navCommunity">Community</a>
       </nav>
       <div class="header-actions">
+        <button class="history-back" id="history-back" type="button" aria-label="Back" disabled><span aria-hidden="true">←</span><span data-i18n="backLabel">Back</span></button>
         <div class="language-switch" aria-label="Choose language">
           <button type="button" data-lang="en" class="is-active" aria-pressed="true">EN</button>
           <button type="button" data-lang="fr" aria-pressed="false">FR</button>
