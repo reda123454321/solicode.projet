@@ -210,6 +210,48 @@ try {
             audit('barber.created','barber',$barberId);
             respond(['ok'=>true,'message'=>'Barber profile and first weekly schedule created.']);
         }
+        if ($action === 'admin_update_service') {
+            $id=(int)($_POST['service_id'] ?? 0);
+            $price=filter_var($_POST['price'] ?? null,FILTER_VALIDATE_FLOAT);
+            $duration=filter_var($_POST['duration_minutes'] ?? null,FILTER_VALIDATE_INT);
+            $active=isset($_POST['is_active'])?1:0;
+            if ($id<1 || $price===false || $price<0 || $duration===false || $duration<5 || $duration>600) respond(['ok'=>false,'message'=>'Enter a valid price and duration.'],422);
+            $stmt=db()->prepare('UPDATE services SET price=?,duration_minutes=?,is_active=? WHERE id=?');
+            $stmt->execute([$price,$duration,$active,$id]);
+            audit('service.updated','service',$id);
+            respond(['ok'=>true,'message'=>'Service settings updated.']);
+        }
+        if ($action === 'admin_add_barber_hours') {
+            $barberId=(int)($_POST['barber_id'] ?? 0);
+            $weekday=filter_var($_POST['weekday'] ?? null,FILTER_VALIDATE_INT);
+            $start=trim((string)($_POST['starts_at'] ?? ''));
+            $end=trim((string)($_POST['ends_at'] ?? ''));
+            $breakStart=trim((string)($_POST['break_starts_at'] ?? ''));
+            $breakEnd=trim((string)($_POST['break_ends_at'] ?? ''));
+            if ($barberId<1 || $weekday===false || $weekday<0 || $weekday>6 || !preg_match('/^([01]\\d|2[0-3]):[0-5]\\d$/',$start) || !preg_match('/^([01]\\d|2[0-3]):[0-5]\\d$/',$end) || $start >= $end) respond(['ok'=>false,'message'=>'Enter valid weekly hours.'],422);
+            if (($breakStart==='') !== ($breakEnd==='') || ($breakStart!=='' && (!preg_match('/^([01]\\d|2[0-3]):[0-5]\\d$/',$breakStart) || !preg_match('/^([01]\\d|2[0-3]):[0-5]\\d$/',$breakEnd) || $breakStart >= $breakEnd || $breakStart < $start || $breakEnd > $end))) respond(['ok'=>false,'message'=>'Break times must be inside the working hours.'],422);
+            $check=db()->prepare("SELECT id FROM users WHERE id=? AND role='barber' AND is_active=1");
+            $check->execute([$barberId]);
+            if (!$check->fetch()) respond(['ok'=>false,'message'=>'Barber not found.'],404);
+            $stmt=db()->prepare('INSERT INTO barber_hours (barber_user_id,weekday,starts_at,ends_at,break_starts_at,break_ends_at) VALUES (?,?,?,?,?,?)');
+            $stmt->execute([$barberId,$weekday,$start.':00',$end.':00',$breakStart!==''?$breakStart.':00':null,$breakEnd!==''?$breakEnd.':00':null]);
+            audit('barber.hours_added','barber',$barberId);
+            respond(['ok'=>true,'message'=>'Weekly schedule saved.']);
+        }
+        if ($action === 'admin_add_time_off') {
+            $barberId=(int)($_POST['barber_id'] ?? 0);
+            $start=str_replace('T',' ',trim((string)($_POST['starts_at'] ?? '')));
+            $end=str_replace('T',' ',trim((string)($_POST['ends_at'] ?? '')));
+            try { $startAt=new DateTimeImmutable($start); $endAt=new DateTimeImmutable($end); } catch (Throwable) { respond(['ok'=>false,'message'=>'Enter valid time-off dates.'],422); }
+            if ($barberId<1 || $endAt <= $startAt) respond(['ok'=>false,'message'=>'The end must be after the start.'],422);
+            $check=db()->prepare("SELECT id FROM users WHERE id=? AND role='barber'");
+            $check->execute([$barberId]);
+            if (!$check->fetch()) respond(['ok'=>false,'message'=>'Barber not found.'],404);
+            $stmt=db()->prepare('INSERT INTO barber_time_off (barber_user_id,starts_at,ends_at,reason) VALUES (?,?,?,?)');
+            $stmt->execute([$barberId,$startAt->format('Y-m-d H:i:s'),$endAt->format('Y-m-d H:i:s'),trim((string)($_POST['reason'] ?? ''))]);
+            audit('barber.time_off_added','barber',$barberId);
+            respond(['ok'=>true,'message'=>'Barber time off saved.']);
+        }
         if ($action === 'admin_appointment_status') {
             $id=(int)($_POST['appointment_id'] ?? 0);
             $status=(string)($_POST['status'] ?? '');
