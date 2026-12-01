@@ -92,16 +92,20 @@ try {
             $attempt->execute([$identityHash]);
             respond(['ok'=>false,'message'=>'Email or password is incorrect.'],422);
         }
-        $clear=db()->prepare('DELETE FROM login_attempts WHERE identity_hash=?');
-        $clear->execute([$identityHash]);
         if ($user['role']==='admin') {
             $mfa = db()->prepare('SELECT secret_nonce, secret_ciphertext, enabled FROM admin_mfa WHERE user_id = ? LIMIT 1');
             $mfa->execute([(int)$user['id']]);
             $record = $mfa->fetch();
             if (!$record || !(int)$record['enabled']) respond(['ok'=>false,'message'=>'Admin MFA is not configured. Contact the system owner.'],403);
             $secret = decrypt_admin_secret($record['secret_nonce'], $record['secret_ciphertext']);
-            if (!verify_totp($secret, (string)($_POST['totp'] ?? ''))) respond(['ok'=>false,'message'=>'The authenticator code is invalid.'],422);
+            if (!verify_totp($secret, (string)($_POST['totp'] ?? ''))) {
+                $attempt=db()->prepare('INSERT INTO login_attempts (identity_hash) VALUES (?)');
+                $attempt->execute([$identityHash]);
+                respond(['ok'=>false,'message'=>'The authenticator code is invalid.'],422);
+            }
         }
+        $clear=db()->prepare('DELETE FROM login_attempts WHERE identity_hash=?');
+        $clear->execute([$identityHash]);
         login_user($user);
         respond(['ok'=>true,'message'=>'Signed in.','redirect'=>'?page=account']);
     }
