@@ -1,0 +1,2 @@
+# Prevent direct web access to private media and local storage.
+Require all denied
