@@ -1,7 +1,7 @@
 /* Accessible navigation and working asynchronous forms. */
 (() => {
   const menuButton = document.querySelector('.menu-toggle');
-  const navigation = document.querySelector('.main-nav');
+  const navigation = document.querySelector('.nav');
   if (menuButton && navigation) {
     menuButton.addEventListener('click', () => {
       const opened = menuButton.getAttribute('aria-expanded') === 'true';
@@ -55,7 +55,7 @@
     });
   });
 
-  document.querySelectorAll('[data-api="signout"]').forEach((button) => {
+  document.querySelectorAll('[data-signout]').forEach((button) => {
     button.addEventListener('click', async () => {
       const data = new FormData();
       data.append('csrf', window.LAMARTI?.csrf || '');
