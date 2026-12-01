@@ -336,6 +336,109 @@ try {
         JsonResponse::send(['success' => true, 'id' => (int) Connection::get()->lastInsertId()], 201);
     }
 
+
+    // Admin media upload validates the actual file signature and stores binaries outside public/.
+    if ($method === 'POST' && $path === 'admin/media') {
+        $requireCsrf();
+        $admin = Auth::requireRole('admin');
+
+        if (!isset($_FILES['media_file']) || !is_uploaded_file($_FILES['media_file']['tmp_name'])) {
+            JsonResponse::error('Choose a media file to upload.', 422);
+        }
+
+        $file = $_FILES['media_file'];
+        $maxBytes = 100 * 1024 * 1024;
+        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || (int) $file['size'] < 1 || (int) $file['size'] > $maxBytes) {
+            JsonResponse::error('The upload failed or the file exceeds the 100 MB limit.', 422);
+        }
+
+        $category = (string) ($_POST['category'] ?? '');
+        if (!in_array($category, ['photo', 'before_after', 'tutorial', 'video'], true)) {
+            JsonResponse::error('Choose a valid media category.', 422);
+        }
+
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $mime = $finfo->file($file['tmp_name']);
+        $allowed = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+            'video/mp4' => 'mp4',
+            'video/webm' => 'webm',
+        ];
+        if (!is_string($mime) || !isset($allowed[$mime])) {
+            JsonResponse::error('Only JPEG, PNG, WebP, MP4 and WebM files are allowed.', 422);
+        }
+        if ($category === 'video' && !str_starts_with($mime, 'video/')) {
+            JsonResponse::error('The selected category requires a video file.', 422);
+        }
+        if ($category !== 'video' && !str_starts_with($mime, 'image/')) {
+            JsonResponse::error('This category requires an image file.', 422);
+        }
+
+        $width = null;
+        $height = null;
+        if (str_starts_with($mime, 'image/')) {
+            $imageInfo = getimagesize($file['tmp_name']);
+            if ($imageInfo === false) {
+                JsonResponse::error('The uploaded image could not be verified.', 422);
+            }
+            $width = (int) $imageInfo[0];
+            $height = (int) $imageInfo[1];
+            if ($width < 1 || $height < 1 || $width > 12000 || $height > 12000) {
+                JsonResponse::error('The image dimensions exceed the allowed limit.', 422);
+            }
+        }
+
+        $storageDirectory = LAMARTI_ROOT . '/storage/media';
+        if (!is_dir($storageDirectory) && !mkdir($storageDirectory, 0750, true) && !is_dir($storageDirectory)) {
+            JsonResponse::error('Media storage is not available on the server.', 500);
+        }
+
+        $storageName = bin2hex(random_bytes(24)) . '.' . $allowed[$mime];
+        $destination = $storageDirectory . '/' . $storageName;
+        if (!move_uploaded_file($file['tmp_name'], $destination)) {
+            JsonResponse::error('The uploaded file could not be saved.', 500);
+        }
+
+        try {
+            $insert = Connection::get()->prepare(
+                'INSERT INTO media_assets
+                    (owner_id, category, storage_key, thumbnail_key, mime_type, file_size, width, height, visibility, status)
+                 VALUES
+                    (:owner, :category, :storage, :thumbnail, :mime, :size, :width, :height, \'public\', \'published\')'
+            );
+            $insert->execute([
+                'owner' => $admin['id'],
+                'category' => $category,
+                'storage' => $storageName,
+                'thumbnail' => str_starts_with($mime, 'image/') ? $storageName : null,
+                'mime' => $mime,
+                'size' => (int) $file['size'],
+                'width' => $width,
+                'height' => $height,
+            ]);
+        } catch (Throwable $exception) {
+            @unlink($destination);
+            throw $exception;
+        }
+
+        JsonResponse::send([
+            'success' => true,
+            'id' => (int) Connection::get()->lastInsertId(),
+            'message' => 'Media uploaded and published.',
+        ], 201);
+    }
+
+    if ($method === 'GET' && $path === 'admin/media') {
+        Auth::requireRole('admin');
+        $statement = Connection::get()->query(
+            'SELECT id, category, mime_type, file_size, width, height, status, created_at
+             FROM media_assets ORDER BY created_at DESC LIMIT 200'
+        );
+        JsonResponse::send(['success' => true, 'data' => $statement->fetchAll()]);
+    }
+
     // Community feed is public for published public posts; posting requires a Client account.
     if ($method === 'GET' && $path === 'community/posts') {
         $statement = Connection::get()->query(
