@@ -121,6 +121,11 @@ final class AuthService
                 Totp::decryptSecret($encryptedSecret),
                 preg_replace('/\\s+/', '', $mfaCode) ?? ''
             )) {
+                $failedMfa = $pdo->prepare(
+                    'INSERT INTO auth_login_attempts (email_hash, ip_hash, was_successful)
+                     VALUES (:email, :ip, 0)'
+                );
+                $failedMfa->execute(['email' => $emailHash, 'ip' => $ipHash]);
                 throw new RuntimeException('The Admin verification code is incorrect.');
             }
         }
