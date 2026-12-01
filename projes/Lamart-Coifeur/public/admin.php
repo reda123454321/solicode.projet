@@ -73,6 +73,10 @@ $csrfToken = Csrf::token();
                 <p class="form-feedback" id="barber-feedback" role="status"></p>
             </section>
         </div>
+        <section class="app-card">
+            <div class="app-section-heading"><div><p class="eyebrow">COMMUNITY</p><h2>Content moderation</h2></div></div>
+            <div class="admin-moderation-list" id="admin-community-posts"><p>Loading community submissions…</p></div>
+        </section>
         <p class="app-note">Admin MFA enrollment, granular permission management and production notification providers must be configured before launch.</p>
         <a class="app-back-link" href="index.php">← Back to public website</a>
     </main>
