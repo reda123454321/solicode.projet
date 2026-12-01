@@ -39,8 +39,8 @@ See [Local setup](docs/LOCAL_SETUP.md).
 
 ## Brand
 
-Black `#090909`, ivory `#F5F1E8`, gold `#D4A64F`.
-Premium, realistic, refined visual identity. Supplied logo tagline: **Style · Élégance · Confiance**.
+Warm beige `#F7F3ED`, white `#FFFEFA`, and restrained black `#28231E`.
+Premium, realistic, refined visual identity with a light, warm and minimal palette. Supplied logo tagline: **Style · Élégance · Confiance**.
 
 ## Important scope boundaries
 
