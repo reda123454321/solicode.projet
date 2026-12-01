@@ -81,6 +81,38 @@
     const appointmentList = document.querySelector('#appointment-list');
     const bookingForm = document.querySelector('#booking-form');
     const bookingFeedback = document.querySelector('#booking-feedback');
+    const appointmentDate = document.querySelector('#appointment-date');
+    const appointmentTime = document.querySelector('#appointment-time');
+
+    const loadAvailability = async () => {
+        if (!appointmentDate || !appointmentTime || !serviceSelect.value || !barberSelect.value || !appointmentDate.value) return;
+        appointmentTime.innerHTML = '<option value="">Checking available times…</option>';
+        try {
+            const query = new URLSearchParams({
+                barber_id: barberSelect.value,
+                service_id: serviceSelect.value,
+                date: appointmentDate.value
+            });
+            const response = await fetch('api.php?route=availability&' + query.toString(), { credentials: 'same-origin' });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'Could not load available times.');
+            appointmentTime.innerHTML = '<option value="">Choose a time</option>';
+            result.data.forEach((time) => {
+                const option = document.createElement('option');
+                option.value = time;
+                option.textContent = time;
+                appointmentTime.append(option);
+            });
+            if (!result.data.length) appointmentTime.innerHTML = '<option value="">No times available on this date</option>';
+        } catch (error) {
+            appointmentTime.innerHTML = '<option value="">Availability unavailable</option>';
+            showMessage(bookingFeedback, error.message, true);
+        }
+    };
+
+    [serviceSelect, barberSelect, appointmentDate].forEach((field) => {
+        field?.addEventListener('change', loadAvailability);
+    });
 
     const loadOptions = async () => {
         if (!serviceSelect || !barberSelect) return;
@@ -138,7 +170,9 @@
         event.preventDefault();
         const button = bookingForm.querySelector('button[type="submit"]');
         const payload = Object.fromEntries(new FormData(bookingForm).entries());
-        payload.starts_at = payload.starts_at.replace('T', ' ') + ':00';
+        payload.starts_at = payload.appointment_date + ' ' + payload.appointment_time + ':00';
+        delete payload.appointment_date;
+        delete payload.appointment_time;
         button.disabled = true;
         showMessage(bookingFeedback, 'Checking availability…');
         try {
