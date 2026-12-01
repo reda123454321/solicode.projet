@@ -102,6 +102,63 @@
         });
     };
 
+    const loadModeration = async () => {
+        const container = document.querySelector('#admin-community-posts');
+        if (!container) return;
+        const result = await api('admin/community/posts');
+        container.replaceChildren();
+        if (!result.data.length) {
+            container.textContent = 'There are no posts awaiting moderation.';
+            return;
+        }
+
+        result.data.forEach((post) => {
+            const item = document.createElement('article');
+            item.className = 'admin-moderation-item';
+            const content = document.createElement('p');
+            content.textContent = post.body || '[Media post]';
+            const meta = document.createElement('small');
+            meta.textContent = post.author_name + ' · ' + post.created_at + ' · ' + post.status;
+            const actions = document.createElement('div');
+            actions.className = 'admin-moderation-actions';
+
+            const publish = document.createElement('button');
+            publish.className = 'button button-gold';
+            publish.type = 'button';
+            publish.textContent = 'Publish';
+            publish.addEventListener('click', () => moderate(post.id, 'published'));
+
+            const hide = document.createElement('button');
+            hide.className = 'button-outline';
+            hide.type = 'button';
+            hide.textContent = 'Hide';
+            hide.addEventListener('click', () => moderate(post.id, 'hidden'));
+
+            const remove = document.createElement('button');
+            remove.className = 'button-outline';
+            remove.type = 'button';
+            remove.textContent = 'Remove';
+            remove.addEventListener('click', () => moderate(post.id, 'removed'));
+
+            actions.append(publish, hide, remove);
+            item.append(content, meta, actions);
+            container.append(item);
+        });
+    };
+
+    const moderate = async (postId, status) => {
+        try {
+            await api('admin/community/posts/' + postId + '/moderation', {
+                method: 'PATCH',
+                body: JSON.stringify({ status })
+            });
+            await loadModeration();
+            await loadOverview();
+        } catch (error) {
+            window.alert(error.message);
+        }
+    };
+
     const bindCreateForm = (formId, route, feedbackId, successMessage) => {
         const form = document.getElementById(formId);
         form?.addEventListener('submit', async (event) => {
@@ -135,7 +192,7 @@
     bindCreateForm('service-form', 'admin/services', 'service-feedback', 'Service saved.');
     bindCreateForm('barber-form', 'admin/barbers', 'barber-feedback', 'Barber profile saved.');
 
-    Promise.all([loadOverview(), loadAppointments()]).catch((error) => {
+    Promise.all([loadOverview(), loadAppointments(), loadModeration()]).catch((error) => {
         window.alert(error.message);
     });
 })();
