@@ -33,8 +33,8 @@ if (strlen($password) < 12) {
 
 $algorithm = defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_DEFAULT;
 $statement = Connection::get()->prepare(
-    'INSERT INTO users (full_name, email, password_hash, role, status)
-     VALUES (:name, :email, :hash, \'admin\', \'active\')'
+    'INSERT INTO users (full_name, email, password_hash, role, status, is_super_admin)
+     VALUES (:name, :email, :hash, \'admin\', \'active\', 1)'
 );
 $statement->execute([
     'name' => $name,
