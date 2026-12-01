@@ -6,13 +6,14 @@
 ## Static checks completed
 
 - [x] JavaScript parses successfully.
-- [x] All 54 unique `data-i18n` keys used by the page exist in the translation resources.
+- [x] All 55 unique `data-i18n` keys used by the page exist in the translation resources.
 - [x] All 17 in-page anchor links point to an element ID that exists.
 - [x] CSS braces are balanced.
 - [x] Responsive breakpoints are present.
 - [x] Reduced-motion support is present in CSS and JavaScript.
 - [x] Arabic language selection sets document direction to RTL.
 - [x] Mobile hamburger exposes and updates `aria-expanded`.
+- [x] Back control follows browser history and is disabled when no prior history entry exists.
 - [x] Database schema contains a cash-at-shop payment method and no card/payment-token fields.
 
 ## Not yet verified in a real runtime
