@@ -55,6 +55,50 @@
     });
   });
 
+  /* Ask the server for bookable slots whenever the Client changes a booking input. */
+  const bookingForm = document.querySelector('[data-form="booking"]');
+  if (bookingForm) {
+    const service = bookingForm.querySelector('[name="service_id"]');
+    const barber = bookingForm.querySelector('[name="barber_id"]');
+    const date = bookingForm.querySelector('[data-booking-date]');
+    const slots = bookingForm.querySelector('[data-booking-slots]');
+    const refreshSlots = async () => {
+      slots.innerHTML = '<option value="">Loading available times…</option>';
+      slots.disabled = true;
+      if (!service.value || !barber.value || !date.value) {
+        slots.innerHTML = '<option value="">Choose service, barber and date first</option>';
+        return;
+      }
+      try {
+        const query = new URLSearchParams({
+          action: 'availability',
+          service_id: service.value,
+          barber_id: barber.value,
+          date: date.value
+        });
+        const response = await fetch('api.php?' + query.toString());
+        const payload = await response.json();
+        if (!response.ok || !payload.ok) throw new Error(payload.message || 'Unable to load times.');
+        slots.innerHTML = '';
+        if (!payload.slots.length) {
+          slots.innerHTML = '<option value="">No available times for this date</option>';
+          return;
+        }
+        slots.add(new Option('Choose an available time', ''));
+        payload.slots.forEach((value) => {
+          const dateTime = new Date(value);
+          const timeLabel = value.slice(11, 16);
+          slots.add(new Option(timeLabel, value.replace('T', ' ')));
+        });
+        slots.disabled = false;
+      } catch (error) {
+        slots.innerHTML = '<option value="">Availability could not be loaded</option>';
+        showMessage(error.message, true);
+      }
+    };
+    [service, barber, date].forEach((field) => field.addEventListener('change', refreshSlots));
+  }
+
   document.querySelectorAll('[data-signout]').forEach((button) => {
     button.addEventListener('click', async () => {
       const data = new FormData();
