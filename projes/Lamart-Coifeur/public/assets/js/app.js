@@ -3,7 +3,7 @@
 
   const translations = {
     en: {
-      announcement:'A better kind of appointment. A sharper kind of confidence.',backLabel:'Back',
+      announcement:'A better kind of appointment. A sharper kind of confidence.',backLabel:'Back',menuOpen:'Open navigation',menuClose:'Close navigation',
       navExperience:'The experience',navServices:'Services',navCraft:'Our craft',navCommunity:'Community',bookVisit:'Book a visit',
       heroEyebrow:'THE ART OF THE DETAILS',heroTitle:'Not just a cut.<br><em>A signature.</em>',
       heroLead:'A refined barbershop experience built around precision, character and the confidence that stays with you.',
@@ -30,7 +30,7 @@
       footerTagline:'Style. Élégance. Confiance.',backTop:'Back to top',footerNote:'Made with care. Worn with confidence.'
     },
     fr: {
-      announcement:'Un meilleur rendez-vous. Une confiance qui se remarque.',backLabel:'Retour',navExperience:'L’expérience',navServices:'Prestations',navCraft:'Notre savoir-faire',navCommunity:'Communauté',bookVisit:'Prendre rendez-vous',
+      announcement:'Un meilleur rendez-vous. Une confiance qui se remarque.',backLabel:'Retour',menuOpen:'Ouvrir le menu',menuClose:'Fermer le menu',navExperience:'L’expérience',navServices:'Prestations',navCraft:'Notre savoir-faire',navCommunity:'Communauté',bookVisit:'Prendre rendez-vous',
       heroEyebrow:'L’ART DU DÉTAIL',heroTitle:'Bien plus qu’une coupe.<br><em>Une signature.</em>',
       heroLead:'Une expérience de coiffure raffinée, fondée sur la précision, le caractère et une confiance qui vous accompagne.',
       heroCta:'Réserver mon fauteuil',exploreServices:'Découvrir les prestations',heroProof:'Un service attentionné. Un style intemporel. Votre moment.',
@@ -56,7 +56,7 @@
       footerTagline:'Style. Élégance. Confiance.',backTop:'Retour en haut',footerNote:'Pensé avec soin. Porté avec confiance.'
     },
     ar: {
-      announcement:'موعد أفضل. أناقة وثقة كتبان فالتفاصيل.',backLabel:'رجوع',navExperience:'التجربة',navServices:'الخدمات',navCraft:'الحرفية ديالنا',navCommunity:'المجتمع',bookVisit:'احجز موعدك',
+      announcement:'موعد أفضل. أناقة وثقة كتبان فالتفاصيل.',backLabel:'رجوع',menuOpen:'فتح القائمة',menuClose:'إغلاق القائمة',navExperience:'التجربة',navServices:'الخدمات',navCraft:'الحرفية ديالنا',navCommunity:'المجتمع',bookVisit:'احجز موعدك',
       heroEyebrow:'فن التفاصيل',heroTitle:'ماشي غير حلاقة.<br><em>إنها بصمتك.</em>',
       heroLead:'تجربة حلاقة راقية مبنية على الدقة والشخصية والثقة اللي كتبقى معاك.',
       heroCta:'احجز بلاصتك',exploreServices:'اكتشف الخدمات',heroProof:'خدمة باهتمام. ستايل خالد. ووقتك الخاص.',
@@ -91,6 +91,8 @@
     root.dir = language === 'ar' ? 'rtl' : 'ltr';
     const backControl = document.querySelector('#history-back');
     if (backControl) backControl.setAttribute('aria-label', dictionary.backLabel || 'Back');
+    const menuControl = document.querySelector('.menu-toggle');
+    if (menuControl) menuControl.setAttribute('aria-label', dictionary.menuOpen || 'Open navigation');
     document.querySelectorAll('[data-i18n]').forEach((element) => {
       const key = element.dataset.i18n;
       if (Object.prototype.hasOwnProperty.call(dictionary, key)) element.innerHTML = dictionary[key];
@@ -124,13 +126,13 @@
   const closeMenu = () => {
     mobileMenu.hidden = true;
     menuButton.setAttribute('aria-expanded', 'false');
-    menuButton.setAttribute('aria-label', 'Open navigation');
+    menuButton.setAttribute('aria-label', translations[root.lang]?.menuOpen || 'Open navigation');
   };
   menuButton.addEventListener('click', () => {
     const opening = mobileMenu.hidden;
     mobileMenu.hidden = !opening;
     menuButton.setAttribute('aria-expanded', String(opening));
-    menuButton.setAttribute('aria-label', opening ? 'Close navigation' : 'Open navigation');
+    menuButton.setAttribute('aria-label', opening ? (translations[root.lang]?.menuClose || 'Close navigation') : (translations[root.lang]?.menuOpen || 'Open navigation'));
   });
   mobileMenu.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMenu(); });
