@@ -18,7 +18,7 @@ See [Local setup](docs/LOCAL_SETUP.md).
 
 ## Project structure
 
-- `public/` — public entry point, CSS and JavaScript.
+- `public/` — public entry point, CSS, JavaScript and supplied brand logo.
 - `app/` — server bootstrap and shared application code.
 - `database/` — initial relational schema blueprint.
 - `docs/` — PRD, roadmap, architecture and setup.
