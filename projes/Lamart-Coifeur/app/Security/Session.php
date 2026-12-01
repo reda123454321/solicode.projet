@@ -20,7 +20,7 @@ final class Session
 
         $isHttps = (
             (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-            || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+            // Reverse-proxy HTTPS headers are intentionally not trusted by default.
         );
 
         session_name('LAMARTI_SESSION');
