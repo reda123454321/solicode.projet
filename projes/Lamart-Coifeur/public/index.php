@@ -1,149 +1,84 @@
 <?php
 declare(strict_types=1);
+require dirname(__DIR__) . '/app/bootstrap.php';
+require dirname(__DIR__) . '/app/Security.php';
 
-require_once dirname(__DIR__) . '/app/bootstrap.php';
-
-$pageTitle = 'LAMARTI COIFFURE — Style. Élégance. Confiance.';
-$pageDescription = 'A considered grooming experience. Discover the craft, meet the barbers and prepare your next visit to LAMARTI COIFFURE.';
+$page = (string)($_GET['page'] ?? 'home');
+$pages = ['home','services','barbers','booking','community','media','about','contact','signin','signup','account','admin'];
+if (!in_array($page, $pages, true)) { http_response_code(404); $page = 'home'; }
+$user = current_user();
+$lang = (string)($_GET['lang'] ?? ($_SESSION['lang'] ?? 'fr'));
+if (!in_array($lang, ['en','fr','ar'], true)) $lang = 'fr';
+$_SESSION['lang'] = $lang;
+$rtl = $lang === 'ar';
+$labels = [
+'en'=>['home'=>'Home','services'=>'Services','barbers'=>'Barbers','booking'=>'Book now','community'=>'Community','media'=>'Gallery','about'=>'About','contact'=>'Contact','signin'=>'Sign in','signup'=>'Sign up','account'=>'My account','admin'=>'Admin','hero'=>'A cut above the ordinary.','cash'=>'Cash payment at the shop only.'],
+'fr'=>['home'=>'Accueil','services'=>'Services','barbers'=>'Barbiers','booking'=>'Rendez-vous','community'=>'Communauté','media'=>'Galerie','about'=>'À propos','contact'=>'Contact','signin'=>'Connexion','signup'=>'Créer un compte','account'=>'Mon compte','admin'=>'Admin','hero'=>'Le style au-delà de l’ordinaire.','cash'=>'Paiement en espèces au salon uniquement.'],
+'ar'=>['home'=>'الرئيسية','services'=>'الخدمات','barbers'=>'الحلاقون','booking'=>'احجز موعداً','community'=>'المجتمع','media'=>'المعرض','about'=>'من نحن','contact'=>'اتصل بنا','signin'=>'دخول','signup'=>'إنشاء حساب','account'=>'حسابي','admin'=>'الإدارة','hero'=>'أناقة تتجاوز المألوف.','cash'=>'الأداء نقداً داخل المحل فقط.']
+];
+$t = $labels[$lang];
+$services = $barbers = $posts = $appointments = [];
+try {
+    if (in_array($page, ['home','services','booking'], true)) $services = db()->query('SELECT * FROM services WHERE is_active=1 ORDER BY id')->fetchAll();
+    if (in_array($page, ['barbers','booking'], true)) $barbers = db()->query("SELECT u.id, COALESCE(bp.display_name,u.full_name) AS display_name, bp.bio FROM users u LEFT JOIN barber_profiles bp ON bp.user_id=u.id WHERE u.role='barber' AND u.is_active=1 AND COALESCE(bp.is_bookable,1)=1 ORDER BY display_name")->fetchAll();
+    if ($page === 'community') $posts = db()->query("SELECT p.id,p.body,p.created_at,u.full_name FROM community_posts p JOIN users u ON u.id=p.author_user_id WHERE p.status='published' ORDER BY p.created_at DESC LIMIT 30")->fetchAll();
+    if ($page === 'account' && $user) {
+        $q=db()->prepare('SELECT a.starts_at,a.status,a.payment_method,s.name_fr,b.full_name AS barber_name FROM appointments a JOIN services s ON s.id=a.service_id JOIN users b ON b.id=a.barber_user_id WHERE a.client_user_id=? ORDER BY a.starts_at DESC LIMIT 20');
+        $q->execute([(int)$user['id']]); $appointments=$q->fetchAll();
+    }
+} catch (Throwable $error) { error_log($error->getMessage()); }
 ?><!doctype html>
-<html lang="en" dir="ltr">
+<html lang="<?= e($lang) ?>" dir="<?= $rtl ? 'rtl' : 'ltr' ?>">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f3ed">
-  <meta name="description" content="<?= htmlspecialchars($pageDescription, ENT_QUOTES, 'UTF-8') ?>">
-  <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/app.css">
-  <script>document.documentElement.classList.add('js');</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>LAMARTI COIFFURE | Style · Élégance · Confiance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css">
+<script>window.LAMARTI={csrf:<?= json_encode(csrf_token()) ?>,lang:<?= json_encode($lang) ?>};</script>
+<script src="assets/js/app.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to content</a>
-  <div class="site-shell">
-    <div class="announcement"><span class="announcement-dot"></span><span data-i18n="announcement">A better kind of appointment. A sharper kind of confidence.</span></div>
-    <header class="site-header" id="top">
-      <a class="brand" href="#top" aria-label="LAMARTI COIFFURE home">
-        <img class="brand-logo" src="assets/images/lamarti-logo.webp" width="200" height="164" alt="LAMARTI COIFFURE — Style. Élégance. Confiance" loading="eager" decoding="async">
-      </a>
-      <nav class="desktop-nav" aria-label="Main navigation">
-        <a href="#experience" data-i18n="navExperience">The experience</a>
-        <a href="#services" data-i18n="navServices">Services</a>
-        <a href="#craft" data-i18n="navCraft">Our craft</a>
-        <a href="community.php" data-i18n="navCommunity">Community</a>
-      </nav>
-      <div class="header-actions">
-        <button class="history-back" id="history-back" type="button" aria-label="Back" disabled><span aria-hidden="true">←</span><span data-i18n="backLabel">Back</span></button>
-        <div class="language-switch" aria-label="Choose language">
-          <button type="button" data-lang="en" class="is-active" aria-pressed="true">EN</button>
-          <button type="button" data-lang="fr" aria-pressed="false">FR</button>
-          <button type="button" data-lang="ar" aria-pressed="false">ع</button>
-        </div>
-        <a class="button button-gold button-small header-book" href="account.php">My account / Book</a>
-        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
-      </div>
-    </header>
-    <div class="mobile-menu" id="mobile-menu" hidden>
-      <a href="#experience" data-i18n="navExperience">The experience</a>
-      <a href="#services" data-i18n="navServices">Services</a>
-      <a href="#craft" data-i18n="navCraft">Our craft</a>
-      <a href="community.php" data-i18n="navCommunity">Community</a>
-      <a href="#booking" data-i18n="bookVisit">Book a visit</a>
-    </div>
-
-    <main id="main-content" tabindex="-1">
-      <section class="hero section-wrap" id="experience">
-        <div class="hero-copy reveal">
-          <p class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="heroEyebrow">THE ART OF THE DETAILS</span></p>
-          <h1 data-i18n="heroTitle">Not just a cut.<br><em>A signature.</em></h1>
-          <p class="hero-lead" data-i18n="heroLead">A refined barbershop experience built around precision, character and the confidence that stays with you.</p>
-          <div class="hero-actions">
-            <a class="button button-gold" href="account.php"><span data-i18n="heroCta">Reserve your chair</span><span aria-hidden="true">↗</span></a>
-            <a class="text-link" href="#services"><span data-i18n="exploreServices">Explore services</span><span aria-hidden="true">↓</span></a>
-          </div>
-          <div class="hero-proof">
-            <span class="proof-rule"></span>
-            <p data-i18n="heroProof">Thoughtful service. Timeless style. Your moment.</p>
-          </div>
-        </div>
-        <div class="hero-art reveal" data-tilt aria-label="Abstract sculptural gold barber emblem">
-          <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
-          <div class="art-halo"></div>
-          <div class="art-disc">
-            <div class="disc-grain"></div>
-            <div class="razor razor-one"></div><div class="razor razor-two"></div>
-            <div class="art-crown">♛</div>
-            <div class="art-monogram">L<span>.</span></div>
-            <div class="art-caption">STYLE · ÉLÉGANCE · CONFIANCE</div>
-          </div>
-          <div class="floating-note note-top"><span>01</span><small>PRECISION<br>IN EVERY LINE</small></div>
-          <div class="floating-note note-bottom"><span class="note-star">✳</span><small>MADE FOR<br>YOUR PRESENCE</small></div>
-          <div class="art-shadow"></div>
-        </div>
-        <div class="hero-index"><span>01</span><span class="index-line"></span><span>04</span></div>
-      </section>
-
-      <section class="marquee" aria-label="Brand promise"><div class="marquee-track"><span>STYLE WITH INTENTION</span><i>✳</i><span>CRAFT WITH CHARACTER</span><i>✳</i><span>CONFIDENCE IN EVERY DETAIL</span><i>✳</i><span>STYLE WITH INTENTION</span><i>✳</i><span>CRAFT WITH CHARACTER</span><i>✳</i><span>CONFIDENCE IN EVERY DETAIL</span><i>✳</i></div></section>
-
-      <section class="intro section-wrap section-pad">
-        <div class="section-kicker reveal"><span>01 / <span data-i18n="sectionExperience">THE EXPERIENCE</span></span><span class="kicker-line"></span></div>
-        <div class="intro-grid">
-          <h2 class="section-title reveal" data-i18n="introTitle">Your time.<br><em>Your ritual.</em></h2>
-          <div class="intro-copy reveal"><p data-i18n="introText">The best details are never rushed. From the first consultation to the final finish, every visit is considered, personal and shaped around you.</p><a href="#craft" class="underlined-link"><span data-i18n="discoverApproach">Discover our approach</span><b>↗</b></a></div>
-        </div>
-        <div class="values-grid">
-          <article class="value-card reveal"><span class="value-number">01</span><div class="value-icon">✳</div><h3 data-i18n="valueOneTitle">Precision</h3><p data-i18n="valueOneText">Clean lines, considered technique and attention to the smallest detail.</p></article>
-          <article class="value-card reveal"><span class="value-number">02</span><div class="value-icon">◈</div><h3 data-i18n="valueTwoTitle">Personal style</h3><p data-i18n="valueTwoText">A look that works with your features, your rhythm and your character.</p></article>
-          <article class="value-card reveal"><span class="value-number">03</span><div class="value-icon">⌁</div><h3 data-i18n="valueThreeTitle">A moment to reset</h3><p data-i18n="valueThreeText">A welcoming space where the experience matters as much as the result.</p></article>
-        </div>
-      </section>
-
-      <section class="services-section section-pad" id="services">
-        <div class="section-wrap">
-          <div class="section-kicker reveal"><span>02 / <span data-i18n="sectionServices">THE MENU</span></span><span class="kicker-line"></span><span data-i18n="menuNote">A considered selection</span></div>
-          <div class="services-heading"><h2 class="section-title reveal" data-i18n="servicesTitle">The right cut.<br><em>The right feeling.</em></h2><p class="section-side-copy reveal" data-i18n="servicesLead">Every service begins with a conversation. We take the time to understand the finish you have in mind.</p></div>
-          <div class="service-list">
-            <article class="service-row reveal"><span class="service-no">01</span><div><h3 data-i18n="serviceOne">The signature cut</h3><p data-i18n="serviceOneDesc">A tailored haircut, finished with care.</p></div><span class="service-arrow">↗</span></article>
-            <article class="service-row reveal"><span class="service-no">02</span><div><h3 data-i18n="serviceTwo">Beard shaping</h3><p data-i18n="serviceTwoDesc">Defined contours and a finish that feels like you.</p></div><span class="service-arrow">↗</span></article>
-            <article class="service-row reveal"><span class="service-no">03</span><div><h3 data-i18n="serviceThree">The complete ritual</h3><p data-i18n="serviceThreeDesc">A considered combination of cut and beard care.</p></div><span class="service-arrow">↗</span></article>
-          </div>
-          <p class="catalog-note" data-i18n="catalogNote">Service names, durations and prices will be confirmed with the shop before bookings go live.</p>
-        </div>
-      </section>
-
-      <section class="craft-section section-pad" id="craft">
-        <div class="section-wrap craft-grid">
-          <div class="craft-visual reveal"><div class="craft-frame"><div class="craft-frame-inner"><span class="craft-big-letter">L</span><span class="craft-stamp">THE<br>CRAFT<br>MATTERS</span><span class="craft-bottomline">LAMARTI / COIFFURE</span></div></div><span class="craft-side-label">EST. WITH INTENTION</span></div>
-          <div class="craft-copy reveal"><div class="section-kicker"><span>03 / <span data-i18n="sectionCraft">OUR CRAFT</span></span><span class="kicker-line"></span></div><p class="eyebrow" data-i18n="craftEyebrow">A PERSONAL STANDARD</p><h2 class="section-title" data-i18n="craftTitle">Good style is<br><em>never accidental.</em></h2><p data-i18n="craftText">It is the balance between skill and instinct. We believe a great barber understands the shape, listens before the first cut and cares about how you feel when you leave.</p><a class="button button-outline" href="#booking"><span data-i18n="meetUs">Make it yours</span><span>↗</span></a></div>
-        </div>
-      </section>
-
-      <section class="community-section section-pad" id="community">
-        <div class="section-wrap">
-          <div class="section-kicker reveal"><span>04 / <span data-i18n="sectionCommunity">THE COMMUNITY</span></span><span class="kicker-line"></span><span data-i18n="communityTag">More than a fresh cut</span></div>
-          <div class="community-head"><h2 class="section-title reveal" data-i18n="communityTitle">Style is shared.<br><em>Inspiration travels.</em></h2><p class="section-side-copy reveal" data-i18n="communityLead">A place for the looks, the process and the people behind the craft. The community space is being prepared.</p></div>
-          <div class="community-cards">
-            <article class="community-card community-card-large reveal"><span class="community-card-label">01 / STORIES</span><div class="community-symbol">✳</div><h3 data-i18n="communityCardOne">The people.<br>The personality.</h3><span class="community-card-foot">LAMARTI COMMUNITY</span></article>
-            <article class="community-card community-card-small reveal"><span class="community-card-label">02 / THE PROCESS</span><div class="community-symbol">◈</div><h3 data-i18n="communityCardTwo">Before.<br>After. Always you.</h3><span class="community-card-foot">CRAFT IN FOCUS</span></article>
-            <article class="community-card community-card-small community-card-accent reveal"><span class="community-card-label">03 / LEARN</span><div class="community-symbol">⌁</div><h3 data-i18n="communityCardThree">Ideas worth<br>passing on.</h3><span class="community-card-foot">TUTORIALS & FILMS</span></article>
-          </div>
-        </div>
-      </section>
-
-      <section class="booking-section section-pad" id="booking">
-        <div class="section-wrap booking-panel reveal">
-          <div><p class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="bookingEyebrow">YOUR NEXT VISIT STARTS HERE</span></p><h2 class="section-title" data-i18n="bookingTitle">Make time for<br><em>yourself.</em></h2><p data-i18n="bookingText">Online appointment booking is part of the experience we're building. The booking service will open once the shop schedule and service details are confirmed.</p></div>
-          <div class="booking-action"><span class="booking-mark">L.</span><span class="booking-status"><i></i><span data-i18n="bookingStatus">BOOKING EXPERIENCE IN PREPARATION</span></span><a class="button button-gold" href="account.php"><span data-i18n="contactForVisit">Book online</span><span>↗</span></a><small data-i18n="bookingFootnote">No online payment. Payment is made in cash at the shop.</small></div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <div class="section-wrap footer-top"><a class="brand footer-brand" href="#top"><img class="brand-logo" src="assets/images/lamarti-logo.webp" width="200" height="164" alt="LAMARTI COIFFURE" loading="lazy" decoding="async"></a><p data-i18n="footerTagline">Style. Élégance. Confiance.</p><a class="back-top" href="#top"><span data-i18n="backTop">Back to top</span> ↑</a></div>
-      <div class="section-wrap footer-bottom"><span>© <?= date('Y') ?> LAMARTI COIFFURE</span><span data-i18n="footerNote">Made with care. Worn with confidence.</span><span>CASABLANCA · MOROCCO</span></div>
-    </footer>
-  </div>
-  <script src="assets/js/app.js" defer></script>
+<header class="header">
+  <a class="brand" href="?page=home"><img src="assets/images/lamarti-logo.webp" alt="LAMARTI COIFFURE"></a>
+  <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  <nav class="nav">
+    <?php foreach (['home','services','barbers','booking','community','media','about','contact'] as $item): ?><a class="<?= $page===$item?'active':'' ?>" href="?page=<?= $item ?>"><?= e($t[$item]) ?></a><?php endforeach; ?>
+    <?php if ($user): ?><a href="?page=account"><?= e($t['account']) ?></a><?php if ($user['role']==='admin'): ?><a href="?page=admin"><?= e($t['admin']) ?></a><?php endif; ?><button class="nav-signout" type="button" data-signout>Logout</button><?php else: ?><a href="?page=signin"><?= e($t['signin']) ?></a><a class="nav-join" href="?page=signup"><?= e($t['signup']) ?></a><?php endif; ?>
+    <div class="languages"><a href="?page=<?= e($page) ?>&lang=fr">FR</a><a href="?page=<?= e($page) ?>&lang=en">EN</a><a href="?page=<?= e($page) ?>&lang=ar">ع</a></div>
+  </nav>
+</header>
+<main>
+<?php if ($page==='home'): ?>
+<section class="hero"><div class="hero-text"><p class="eyebrow">LAMARTI COIFFURE · TANGIER</p><h1><?= e($t['hero']) ?></h1><p class="tagline">Style · Élégance · Confiance</p><p class="hero-note"><?= e($t['cash']) ?></p><div class="actions"><a class="btn gold" href="?page=booking"><?= e($t['booking']) ?> ↗</a><a class="btn outline" href="?page=services"><?= e($t['services']) ?></a></div></div><div class="hero-logo"><img src="assets/images/lamarti-logo.webp" alt="LAMARTI gold crown and scissors logo"></div></section>
+<section class="section centered"><p class="eyebrow">THE LAMARTI EXPERIENCE</p><h2>Craftsmanship. Confidence. Character.</h2><p>Thoughtful cuts, precise details and a welcoming barbershop experience.</p></section>
+<section class="section pale"><div class="section-head"><div><p class="eyebrow">OUR CRAFT</p><h2><?= e($t['services']) ?></h2></div><a class="under" href="?page=services">View all ↗</a></div><div class="cards"><?php foreach (array_slice($services,0,3) as $s): ?><article class="service-card"><h3><?= e($lang==='ar'?$s['name_ar']:($lang==='en'?$s['name_en']:$s['name_fr'])) ?></h3><p><?= e($lang==='ar'?$s['description_ar']:($lang==='en'?$s['description_en']:$s['description_fr'])) ?></p><div class="service-foot"><span><?= (int)$s['duration_minutes'] ?> min</span><strong><?= number_format((float)$s['price'],2) ?> MAD</strong></div></article><?php endforeach; ?><?php if (!$services): ?><p class="muted">Services will be published by Admin.</p><?php endif; ?></div></section>
+<?php elseif ($page==='services'): ?>
+<section class="page-title"><p class="eyebrow">OUR CRAFT</p><h1><?= e($t['services']) ?></h1></section><section class="section"><div class="cards"><?php foreach ($services as $s): ?><article class="service-card"><h3><?= e($s['name_fr']) ?></h3><p><?= e($s['description_fr'] ?? '') ?></p><div class="service-foot"><span><?= (int)$s['duration_minutes'] ?> min</span><strong><?= number_format((float)$s['price'],2) ?> MAD</strong></div></article><?php endforeach; ?><?php if (!$services): ?><p class="muted">No services published yet.</p><?php endif; ?></div></section>
+<?php elseif ($page==='barbers'): ?>
+<section class="page-title"><p class="eyebrow">THE ARTISANS</p><h1><?= e($t['barbers']) ?></h1></section><section class="section cards"><?php foreach ($barbers as $b): ?><article class="barber-card"><div class="initial"><?= e(mb_strtoupper(mb_substr($b['display_name'],0,1))) ?></div><h3><?= e($b['display_name']) ?></h3><p><?= e($b['bio'] ?? '') ?></p><a class="under" href="?page=booking">Book ↗</a></article><?php endforeach; ?><?php if (!$barbers): ?><p class="muted">Barber profiles will appear here when managed by Admin.</p><?php endif; ?></section>
+<?php elseif ($page==='booking'): ?>
+<section class="page-title"><p class="eyebrow">YOUR MOMENT, YOUR STYLE</p><h1><?= e($t['booking']) ?></h1><p><?= e($t['cash']) ?></p></section><section class="section form-section"><?php if (!$user): ?><div class="form-card"><h2>Sign in to book</h2><a class="btn gold" href="?page=signin">Sign in</a></div><?php else: ?><form class="form-card" data-form="booking"><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><label>Service<select name="service_id" required><option value="">Choose a service</option><?php foreach ($services as $s): ?><option value="<?= (int)$s['id'] ?>"><?= e($s['name_fr']) ?> — <?= number_format((float)$s['price'],2) ?> MAD (<?= (int)$s['duration_minutes'] ?> min)</option><?php endforeach; ?></select></label><label>Barber<select name="barber_id" required><option value="">Choose a barber</option><?php foreach ($barbers as $b): ?><option value="<?= (int)$b['id'] ?>"><?= e($b['display_name']) ?></option><?php endforeach; ?></select></label><label>Date and time<input type="datetime-local" name="starts_at" required></label><label>Note (optional)<textarea name="note" maxlength="1000" rows="3"></textarea></label><p class="hint">Booking requests are Pending until Admin confirms. Payment is cash at the shop.</p><button class="btn gold" type="submit">Request appointment ↗</button><p class="form-result" aria-live="polite"></p></form><?php endif; ?></section>
+<?php elseif ($page==='community'): ?>
+<section class="page-title"><p class="eyebrow">SHARE THE CRAFT</p><h1><?= e($t['community']) ?></h1></section><section class="section feed-layout"><?php if ($user): ?><form class="form-card" data-form="community"><h2>Share with the community</h2><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><textarea name="body" rows="4" maxlength="5000" required placeholder="Write a post..."></textarea><button class="btn gold" type="submit">Submit post</button><p class="hint">Posts are reviewed by Admin before publication.</p><p class="form-result" aria-live="polite"></p></form><?php else: ?><div class="form-card"><h2>Join the community</h2><a class="btn gold" href="?page=signin">Sign in</a></div><?php endif; ?><div class="feed"><?php foreach ($posts as $p): ?><article class="post-card"><p class="eyebrow"><?= e($p['created_at']) ?></p><h3><?= e($p['full_name']) ?></h3><p><?= nl2br(e($p['body'])) ?></p></article><?php endforeach; ?><?php if (!$posts): ?><p class="muted">Published posts will appear here.</p><?php endif; ?></div></section>
+<?php elseif ($page==='media'): ?>
+<section class="page-title"><p class="eyebrow">VISUAL JOURNAL</p><h1><?= e($t['media']) ?></h1><p>Photos · Before/After · Tutorials · Videos</p></section><section class="section centered"><h2>Our work, in focus.</h2><p>Media will appear here once published by Admin.</p></section>
+<?php elseif ($page==='about'): ?>
+<section class="page-title"><p class="eyebrow">OUR STORY</p><h1><?= e($t['about']) ?></h1><p>Style · Élégance · Confiance</p></section><section class="section centered"><h2>Craft is in the details.</h2><p>Precision, personal style and a premium barbershop experience.</p></section>
+<?php elseif ($page==='contact'): ?>
+<section class="page-title"><p class="eyebrow">GET IN TOUCH</p><h1><?= e($t['contact']) ?></h1></section><section class="section form-section"><form class="form-card" data-form="contact"><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><label>Name<input name="name" required maxlength="120"></label><label>Email<input name="email" type="email" required maxlength="190"></label><label>Subject<input name="subject" required maxlength="190"></label><label>Message<textarea name="message" rows="5" minlength="10" required></textarea></label><button class="btn gold" type="submit">Send message ↗</button><p class="form-result" aria-live="polite"></p></form></section>
+<?php elseif (in_array($page,['signin','signup'],true)): ?>
+<section class="page-title compact"><p class="eyebrow">YOUR LAMARTI ACCOUNT</p><h1><?= $page==='signin'?e($t['signin']):e($t['signup']) ?></h1></section><section class="section form-section"><form class="form-card narrow" data-form="<?= e($page) ?>"><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><?php if ($page==='signup'): ?><label>Full name<input name="name" required minlength="2" maxlength="120"></label><label>Phone (optional)<input name="phone" type="tel" maxlength="30"></label><label>Language<select name="language"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select></label><?php endif; ?><label>Email<input name="email" type="email" required></label><label>Password<input name="password" type="password" required minlength="<?= $page==='signup'?10:1 ?>"></label><button class="btn gold" type="submit"><?= $page==='signin'?'Sign in':'Create account' ?> ↗</button><p class="form-result" aria-live="polite"></p><p class="hint"><?= $page==='signin'?'No account?':'Already registered?' ?> <a href="?page=<?= $page==='signin'?'signup':'signin' ?>"><?= $page==='signin'?'Sign up':'Sign in' ?></a></p></form></section>
+<?php elseif ($page==='account'): ?>
+<section class="page-title"><p class="eyebrow">CLIENT SPACE</p><h1><?= e($user['name'] ?? 'My account') ?></h1></section><section class="section"><?php if (!$user): ?><a class="btn gold" href="?page=signin">Sign in</a><?php else: ?><h2>Your appointments</h2><div class="table-wrap"><table><thead><tr><th>Service</th><th>Barber</th><th>Date</th><th>Status</th><th>Payment</th></tr></thead><tbody><?php foreach ($appointments as $a): ?><tr><td><?= e($a['name_fr']) ?></td><td><?= e($a['barber_name']) ?></td><td><?= e($a['starts_at']) ?></td><td><?= e($a['status']) ?></td><td>Cash at shop</td></tr><?php endforeach; ?></tbody></table></div><?php if (!$appointments): ?><p class="muted">No appointments yet.</p><?php endif; ?><?php endif; ?></section>
+<?php elseif ($page==='admin'): ?>
+<section class="page-title"><p class="eyebrow">CONTROL CENTRE</p><h1>Admin</h1></section><section class="section"><?php if (!$user || $user['role']!=='admin'): ?><p class="muted">Admin access only.</p><?php else: ?><p>Admin modules are being implemented in the Admin phase.</p><?php endif; ?></section>
+<?php endif; ?>
+</main>
+<footer class="footer"><div><img src="assets/images/lamarti-logo.webp" alt="LAMARTI COIFFURE"><p>Style · Élégance · Confiance</p></div><div class="footer-links"><a href="?page=services">Services</a><a href="?page=booking">Booking</a><a href="?page=community">Community</a><a href="?page=contact">Contact</a></div><small>© <?= date('Y') ?> LAMARTI COIFFURE</small></footer>
+<div class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
