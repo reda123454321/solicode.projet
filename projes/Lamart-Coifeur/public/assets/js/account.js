@@ -209,6 +209,28 @@
                 status.textContent = appointment.status.replace('_', ' ');
                 details.append(title, meta);
                 item.append(details, status);
+
+                if (appointment.status === 'pending') {
+                    const cancel = document.createElement('button');
+                    cancel.type = 'button';
+                    cancel.className = 'button-outline';
+                    cancel.textContent = 'Cancel request';
+                    cancel.addEventListener('click', async () => {
+                        if (!window.confirm('Cancel this pending appointment request?')) return;
+                        try {
+                            await api('appointments/' + appointment.id + '/cancel', {
+                                method: 'POST',
+                                body: '{}'
+                            });
+                            await loadAppointments();
+                            await loadNotifications();
+                        } catch (error) {
+                            window.alert(error.message);
+                        }
+                    });
+                    item.append(cancel);
+                }
+
                 appointmentList.append(item);
             });
         } catch (error) {
