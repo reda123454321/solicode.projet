@@ -220,7 +220,53 @@
     bindBarberScheduleForm('availability-form', 'availability', 'availability-feedback', 'Working hours saved.');
     bindBarberScheduleForm('timeoff-form', 'time-off', 'timeoff-feedback', 'Time off saved.');
 
-    Promise.all([loadOverview(), loadAppointments(), loadModeration()]).catch((error) => {
+    const loadMedia = async () => {
+        const container = document.querySelector('#admin-media-list');
+        if (!container) return;
+        const result = await api('admin/media');
+        container.replaceChildren();
+        result.data.forEach((asset) => {
+            const item = document.createElement('div');
+            item.className = 'admin-media-item';
+            const link = document.createElement('a');
+            link.href = 'media.php?id=' + encodeURIComponent(asset.id);
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.textContent = 'Open ' + asset.category + ' #' + asset.id;
+            const meta = document.createElement('small');
+            meta.textContent = asset.mime_type + ' · ' + Math.round(Number(asset.file_size) / 1024) + ' KB · ' + asset.created_at;
+            item.append(link, meta);
+            container.append(item);
+        });
+        if (!result.data.length) container.textContent = 'No media has been uploaded yet.';
+    };
+
+    document.querySelector('#media-form')?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const button = form.querySelector('button[type="submit"]');
+        button.disabled = true;
+        feedback('media-feedback', 'Uploading media…');
+        try {
+            const response = await fetch('api.php?route=admin%2Fmedia', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'X-CSRF-Token': csrfToken },
+                body: new FormData(form)
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'Upload failed.');
+            feedback('media-feedback', result.message);
+            form.reset();
+            await loadMedia();
+        } catch (error) {
+            feedback('media-feedback', error.message, true);
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    Promise.all([loadOverview(), loadAppointments(), loadModeration(), loadMedia()]).catch((error) => {
         window.alert(error.message);
     });
 })();
