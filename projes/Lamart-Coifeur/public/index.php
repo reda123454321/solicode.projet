@@ -20,6 +20,7 @@ $pageDescription = 'A considered grooming experience. Discover the craft, meet t
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <div class="site-shell">
     <div class="announcement"><span class="announcement-dot"></span><span data-i18n="announcement">A better kind of appointment. A sharper kind of confidence.</span></div>
     <header class="site-header" id="top">
@@ -51,7 +52,7 @@ $pageDescription = 'A considered grooming experience. Discover the craft, meet t
       <a href="#booking" data-i18n="bookVisit">Book a visit</a>
     </div>
 
-    <main>
+    <main id="main-content" tabindex="-1">
       <section class="hero section-wrap" id="experience">
         <div class="hero-copy reveal">
           <p class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="heroEyebrow">THE ART OF THE DETAILS</span></p>
@@ -83,7 +84,7 @@ $pageDescription = 'A considered grooming experience. Discover the craft, meet t
         <div class="hero-index"><span>01</span><span class="index-line"></span><span>04</span></div>
       </section>
 
-      <section class="marquee" aria-label="Brand promise"><div class="marquee-track"><span>STYLE WITH INTENTION</span><i>✳</i><span>CRAFT WITH CHARACTER</span><i>✳</i><span>CONFIDENCE IN EVERY DETAIL</span><i>✳</i><span>STYLE WITH INTENTION</span><i>✳</i><span>CRAFT WITH CHARACTER</span><i>✳</i></div></section>
+      <section class="marquee" aria-label="Brand promise"><div class="marquee-track"><span>STYLE WITH INTENTION</span><i>✳</i><span>CRAFT WITH CHARACTER</span><i>✳</i><span>CONFIDENCE IN EVERY DETAIL</span><i>✳</i><span>STYLE WITH INTENTION</span><i>✳</i><span>CRAFT WITH CHARACTER</span><i>✳</i><span>CONFIDENCE IN EVERY DETAIL</span><i>✳</i></div></section>
 
       <section class="intro section-wrap section-pad">
         <div class="section-kicker reveal"><span>01 / <span data-i18n="sectionExperience">THE EXPERIENCE</span></span><span class="kicker-line"></span></div>
