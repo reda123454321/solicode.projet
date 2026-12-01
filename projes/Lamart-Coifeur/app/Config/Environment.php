@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Lamarti\\Config;
+namespace Lamarti\Config;
 
 /**
  * Loads local environment values without replacing variables supplied by the server.
