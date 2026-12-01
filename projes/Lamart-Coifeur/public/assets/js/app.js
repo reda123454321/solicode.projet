@@ -3,7 +3,7 @@
 
   const translations = {
     en: {
-      announcement:'A better kind of appointment. A sharper kind of confidence.',
+      announcement:'A better kind of appointment. A sharper kind of confidence.',backLabel:'Back',
       navExperience:'The experience',navServices:'Services',navCraft:'Our craft',navCommunity:'Community',bookVisit:'Book a visit',
       heroEyebrow:'THE ART OF THE DETAILS',heroTitle:'Not just a cut.<br><em>A signature.</em>',
       heroLead:'A refined barbershop experience built around precision, character and the confidence that stays with you.',
@@ -30,7 +30,7 @@
       footerTagline:'Style. Élégance. Confiance.',backTop:'Back to top',footerNote:'Made with care. Worn with confidence.'
     },
     fr: {
-      announcement:'Un meilleur rendez-vous. Une confiance qui se remarque.',navExperience:'L’expérience',navServices:'Prestations',navCraft:'Notre savoir-faire',navCommunity:'Communauté',bookVisit:'Prendre rendez-vous',
+      announcement:'Un meilleur rendez-vous. Une confiance qui se remarque.',backLabel:'Retour',navExperience:'L’expérience',navServices:'Prestations',navCraft:'Notre savoir-faire',navCommunity:'Communauté',bookVisit:'Prendre rendez-vous',
       heroEyebrow:'L’ART DU DÉTAIL',heroTitle:'Bien plus qu’une coupe.<br><em>Une signature.</em>',
       heroLead:'Une expérience de coiffure raffinée, fondée sur la précision, le caractère et une confiance qui vous accompagne.',
       heroCta:'Réserver mon fauteuil',exploreServices:'Découvrir les prestations',heroProof:'Un service attentionné. Un style intemporel. Votre moment.',
@@ -56,7 +56,7 @@
       footerTagline:'Style. Élégance. Confiance.',backTop:'Retour en haut',footerNote:'Pensé avec soin. Porté avec confiance.'
     },
     ar: {
-      announcement:'موعد أفضل. أناقة وثقة كتبان فالتفاصيل.',navExperience:'التجربة',navServices:'الخدمات',navCraft:'الحرفية ديالنا',navCommunity:'المجتمع',bookVisit:'احجز موعدك',
+      announcement:'موعد أفضل. أناقة وثقة كتبان فالتفاصيل.',backLabel:'رجوع',navExperience:'التجربة',navServices:'الخدمات',navCraft:'الحرفية ديالنا',navCommunity:'المجتمع',bookVisit:'احجز موعدك',
       heroEyebrow:'فن التفاصيل',heroTitle:'ماشي غير حلاقة.<br><em>إنها بصمتك.</em>',
       heroLead:'تجربة حلاقة راقية مبنية على الدقة والشخصية والثقة اللي كتبقى معاك.',
       heroCta:'احجز بلاصتك',exploreServices:'اكتشف الخدمات',heroProof:'خدمة باهتمام. ستايل خالد. ووقتك الخاص.',
@@ -89,6 +89,8 @@
     const dictionary = translations[language] || translations.en;
     root.lang = language;
     root.dir = language === 'ar' ? 'rtl' : 'ltr';
+    const backControl = document.querySelector('#history-back');
+    if (backControl) backControl.setAttribute('aria-label', dictionary.backLabel || 'Back');
     document.querySelectorAll('[data-i18n]').forEach((element) => {
       const key = element.dataset.i18n;
       if (Object.prototype.hasOwnProperty.call(dictionary, key)) element.innerHTML = dictionary[key];
@@ -105,6 +107,17 @@
   try { savedLanguage = localStorage.getItem('lamarti-language') || 'en'; } catch (_) {}
   setLanguage(savedLanguage);
   languageButtons.forEach((button) => button.addEventListener('click', () => setLanguage(button.dataset.lang)));
+
+  const historyBack = document.querySelector('#history-back');
+  const syncBackButton = () => {
+    historyBack.disabled = window.history.length <= 1;
+  };
+  historyBack.addEventListener('click', () => {
+    if (window.history.length > 1) window.history.back();
+  });
+  window.addEventListener('pageshow', syncBackButton);
+  window.addEventListener('popstate', syncBackButton);
+  syncBackButton();
 
   const menuButton = document.querySelector('.menu-toggle');
   const mobileMenu = document.querySelector('#mobile-menu');
