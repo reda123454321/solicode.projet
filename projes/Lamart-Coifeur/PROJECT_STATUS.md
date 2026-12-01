@@ -1,6 +1,7 @@
 # Project status — LAMARTI COIFFURE
 
-**Current phase:** Phase 2 — public frontend foundation (first implementation slice).
+**Current phase:** Phase 2 — public frontend refinement; next: backend foundation.
+**Branch:** `feature/lamarti-foundation`
 **Branch:** `feature/lamarti-foundation`
 **Last updated:** 2026-12-01
 
