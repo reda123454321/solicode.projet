@@ -54,4 +54,5 @@ Continue from this checkpoint. Do not regenerate the application or overwrite un
 
 - Static checks are recorded in [QA checklist](docs/QA_CHECKLIST.md).
 - JavaScript syntax, translation-key coverage, in-page anchors, CSS brace balance, RTL and reduced-motion hooks were checked.
-- PHP/Apache and database runtime checks remain pending in local XAMPP; do not mark them passed until executed.
+- GitHub Actions CI passed PHP syntax and Node.js frontend smoke tests.
+- Apache/XAMPP browser rendering and database import remain pending local verification.
