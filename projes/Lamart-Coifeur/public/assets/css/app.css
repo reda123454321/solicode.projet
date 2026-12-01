@@ -687,3 +687,36 @@ td {
   min-height: 17px;
   margin-top: 2px;
 }
+
+.schedule-forms {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 760px);
+}
+.schedule-forms input {
+  min-width: 110px;
+  min-height: 40px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  background: white;
+}
+.schedule-forms input[type="hidden"] {
+  display: none;
+}
+.schedule-forms select {
+  min-height: 40px;
+  padding: 7px;
+}
+.small-check {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+}
+.small-check input {
+  min-width: auto;
+  min-height: auto;
+}
+.barber-admin-row {
+  align-items: flex-start;
+}
