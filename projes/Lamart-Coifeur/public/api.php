@@ -388,6 +388,28 @@ try {
             'note' => 'Updated by Admin.',
         ]);
 
+        // Queue a status update for the Client; SMS is added only with recorded consent.
+        $contactQuery = $pdo->prepare('SELECT sms_consent, phone FROM users WHERE id = :id');
+        $contactQuery->execute(['id' => $appointment['client_id']]);
+        $clientContact = $contactQuery->fetch(PDO::FETCH_ASSOC);
+        $channels = ['in_app', 'email'];
+        if ($clientContact && (int) $clientContact['sms_consent'] === 1 && !empty($clientContact['phone'])) {
+            $channels[] = 'sms';
+        }
+        foreach ($channels as $channel) {
+            $notify = $pdo->prepare(
+                'INSERT INTO notifications (user_id, channel, event_key, payload, deduplication_key)
+                 VALUES (:user, :channel, :event, :payload, :dedupe)'
+            );
+            $notify->execute([
+                'user' => $appointment['client_id'],
+                'channel' => $channel,
+                'event' => 'booking_' . $newStatus,
+                'payload' => json_encode(['appointment_id' => $appointmentId, 'status' => $newStatus], JSON_THROW_ON_ERROR),
+                'dedupe' => 'booking-status-' . $appointmentId . '-' . $newStatus . '-' . $channel,
+            ]);
+        }
+
         $audit = $pdo->prepare(
             'INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, metadata, ip_address)
              VALUES (:actor, \'appointment.status_changed\', \'appointment\', :entity, :metadata, INET6_ATON(:ip))'
