@@ -720,3 +720,21 @@ td {
 .barber-admin-row {
   align-items: flex-start;
 }
+
+.post-comments {
+  display: grid;
+  gap: 6px;
+  margin-top: 15px;
+  padding: 12px 14px;
+  border-inline-start: 2px solid var(--gold);
+  background: var(--ivory);
+}
+.post-comments p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 12px;
+}
+.post-comments small {
+  color: var(--muted);
+  font-size: 10px;
+}
