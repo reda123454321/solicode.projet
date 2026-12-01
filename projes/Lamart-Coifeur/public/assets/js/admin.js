@@ -180,6 +180,32 @@
         });
     };
 
+    const bindBarberScheduleForm = (formId, endpoint, feedbackId, successMessage, transform = (value) => value) => {
+        const form = document.getElementById(formId);
+        form?.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const button = form.querySelector('button[type="submit"]');
+            const payload = transform(Object.fromEntries(new FormData(form).entries()));
+            const barberId = payload.barber_id;
+            delete payload.barber_id;
+            if (payload.starts_at?.includes('T')) payload.starts_at = payload.starts_at.replace('T', ' ') + ':00';
+            if (payload.ends_at?.includes('T')) payload.ends_at = payload.ends_at.replace('T', ' ') + ':00';
+            button.disabled = true;
+            try {
+                await api('admin/barbers/' + barberId + '/' + endpoint, {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+                feedback(feedbackId, successMessage);
+                form.reset();
+            } catch (error) {
+                feedback(feedbackId, error.message, true);
+            } finally {
+                button.disabled = false;
+            }
+        });
+    };
+
     document.querySelector('#logout-button')?.addEventListener('click', async () => {
         try {
             await api('auth/logout', { method: 'POST', body: '{}' });
@@ -191,6 +217,8 @@
 
     bindCreateForm('service-form', 'admin/services', 'service-feedback', 'Service saved.');
     bindCreateForm('barber-form', 'admin/barbers', 'barber-feedback', 'Barber profile saved.');
+    bindBarberScheduleForm('availability-form', 'availability', 'availability-feedback', 'Working hours saved.');
+    bindBarberScheduleForm('timeoff-form', 'time-off', 'timeoff-feedback', 'Time off saved.');
 
     Promise.all([loadOverview(), loadAppointments(), loadModeration()]).catch((error) => {
         window.alert(error.message);
