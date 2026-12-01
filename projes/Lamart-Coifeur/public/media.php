@@ -51,6 +51,6 @@ if (!is_file($filePath)) {
 
 header('Content-Type: ' . $asset['mime_type']);
 header('X-Content-Type-Options: nosniff');
-header('Cache-Control: public, max-age=86400');
+header($asset['visibility'] === 'public' ? 'Cache-Control: public, max-age=86400' : 'Cache-Control: private, no-store');
 header('Content-Length: ' . filesize($filePath));
 readfile($filePath);
