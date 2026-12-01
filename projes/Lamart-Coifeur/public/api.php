@@ -68,6 +68,13 @@ try {
         $id=create_booking((int)$user['id'],(int)($_POST['barber_id'] ?? 0),(int)($_POST['service_id'] ?? 0),(string)($_POST['starts_at'] ?? ''),trim((string)($_POST['note'] ?? '')));
         respond(['ok'=>true,'message'=>'Booking request submitted. Payment is cash at the shop.','booking_id'=>$id]);
     }
+    if ($action === 'notification_read') {
+        $user=require_login();
+        $id=(int)($_POST['notification_id'] ?? 0);
+        $stmt=db()->prepare("UPDATE notifications SET delivery_status='read' WHERE id=? AND user_id=? AND channel='in_app'");
+        $stmt->execute([$id,(int)$user['id']]);
+        respond(['ok'=>true,'message'=>'Notification marked as read.']);
+    }
     if ($action === 'community') {
         $user=require_login();
         $body=trim((string)($_POST['body'] ?? ''));
