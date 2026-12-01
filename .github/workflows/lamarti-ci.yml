@@ -1,0 +1,52 @@
+name: LAMARTI COIFFURE CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+    paths:
+      - "projes/Lamart-Coifeur/**"
+      - ".github/workflows/lamarti-ci.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "projes/Lamart-Coifeur/**"
+      - ".github/workflows/lamarti-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate PHP, JavaScript and frontend structure
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projes/Lamart-Coifeur
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          coverage: none
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: PHP syntax
+        run: |
+          php -l public/index.php
+          php -l app/bootstrap.php
+
+      - name: JavaScript syntax and frontend smoke checks
+        run: |
+          node --check public/assets/js/app.js
+          node tests/smoke-check.mjs
