@@ -4,3 +4,18 @@ html[lang=ar] body{font-family:'Noto Sans Arabic',var(--sans)}
 .history-back{display:inline-flex;align-items:center;gap:7px;padding:0;border:0;background:transparent;color:#a9a196;font-size:10px;letter-spacing:.08em;cursor:pointer;transition:color .2s}.history-back span:first-child{font-size:16px;color:var(--gold)}.history-back:hover:not(:disabled){color:var(--gold-bright)}.history-back:disabled{opacity:.35;cursor:not-allowed}html[dir=rtl] .history-back span:first-child{transform:scaleX(-1)}
 
 .brand{min-width:0}.brand-logo{display:block;width:124px;height:80px;object-fit:contain;object-position:left center}.footer-brand .brand-logo{width:132px;height:104px;object-position:left center}@media(max-width:760px){.brand-logo{width:102px;height:70px}.footer-brand .brand-logo{width:112px;height:88px}}
+
+/* Accessible focus treatment and skip navigation */
+.skip-link{position:fixed;z-index:100;top:12px;left:12px;padding:12px 16px;background:var(--gold);color:#100d07;transform:translateY(-160%);transition:transform .2s}.skip-link:focus{transform:translateY(0)}
+:where(a,button):focus-visible{outline:2px solid var(--gold-bright);outline-offset:4px}
+#main-content:focus{outline:none}
+/* Restrained ambient motion: depth without distracting from the content */
+.marquee-track{width:max-content;justify-content:flex-start;animation:marquee-scroll 38s linear infinite}
+@keyframes marquee-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.orbit-one{animation:orbit-spin 34s linear infinite}
+.orbit-two{animation:orbit-spin-reverse 46s linear infinite}
+@keyframes orbit-spin{from{transform:rotateX(67deg) rotateZ(-24deg)}to{transform:rotateX(67deg) rotateZ(336deg)}}
+@keyframes orbit-spin-reverse{from{transform:rotateY(67deg) rotateZ(25deg)}to{transform:rotateY(67deg) rotateZ(-335deg)}}
+.art-halo{animation:halo-breathe 6s ease-in-out infinite}
+@keyframes halo-breathe{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.marquee-track,.orbit-one,.orbit-two,.art-halo{animation:none}}
