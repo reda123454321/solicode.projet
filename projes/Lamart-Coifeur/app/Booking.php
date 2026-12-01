@@ -50,6 +50,21 @@ function create_booking(int $clientId, int $barberId, int $serviceId, string $st
         $id = (int)$pdo->lastInsertId();
         $history = $pdo->prepare("INSERT INTO appointment_status_history (appointment_id, changed_by, old_status, new_status) VALUES (?, ?, NULL, 'pending')");
         $history->execute([$id, $clientId]);
+        /* Queue notification records; delivery workers/providers are configured separately. */
+        $clientQuery = $pdo->prepare('SELECT full_name,email,phone,sms_consent,preferred_language FROM users WHERE id=?');
+        $clientQuery->execute([$clientId]);
+        $client = $clientQuery->fetch();
+        if ($client) {
+            $message = 'Your LAMARTI appointment request has been received and is pending Admin confirmation.';
+            $dedupe = 'appointment:' . $id . ':created';
+            $notice = $pdo->prepare("INSERT IGNORE INTO notifications (user_id,channel,event_key,subject,body,dedupe_key) VALUES (?,?,?,?,?,?)");
+            $notice->execute([$clientId,'in_app','booking_created','Appointment request',$message,$dedupe]);
+            $notice->execute([$clientId,'email','booking_created','LAMARTI appointment request',$message,$dedupe]);
+            if ((int)$client['sms_consent'] === 1 && !empty($client['phone'])) {
+                $notice->execute([$clientId,'sms','booking_created',null,$message,$dedupe]);
+            }
+        }
+
         $pdo->commit();
         return $id;
     } catch (Throwable $error) {
