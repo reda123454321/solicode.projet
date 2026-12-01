@@ -1,32 +1,47 @@
-# QA checklist — initial foundation
+# QA checklist — LAMARTI COIFFURE
 
-**Branch:** `feature/lamarti-foundation`
-**Date:** 2026-12-01
+**Branch:** `feature/lamarti-foundation`  
+**Last updated:** 2026-12-01
 
-## Static checks completed
+## Automated checks
 
-- [x] JavaScript parses successfully.
-- [x] All 55 unique `data-i18n` keys used by the page exist in the translation resources.
-- [x] All 17 in-page anchor links point to an element ID that exists.
-- [x] CSS braces are balanced.
-- [x] Responsive breakpoints are present.
-- [x] Reduced-motion support is present in CSS and JavaScript.
-- [x] Arabic language selection sets document direction to RTL.
-- [x] Mobile hamburger exposes and updates `aria-expanded`.
-- [x] Back control follows browser history and is disabled when no prior history entry exists.
-- [x] Skip-to-content link and visible keyboard focus styles are present.
-- [x] Ambient 3D orbit/halo and marquee animations are disabled for reduced-motion users.
-- [x] Supplied logo asset is committed and used in header/footer.
-- [x] Database schema contains a cash-at-shop payment method and no card/payment-token fields.
+- [x] PHP syntax check across all project PHP files in GitHub Actions.
+- [x] JavaScript syntax check across all frontend JS files.
+- [x] Public frontend smoke checks.
+- [x] Session and CSRF security smoke checks.
+- [x] RFC 6238 TOTP verification test vector.
+- [x] Admin MFA secret encryption/decryption round-trip test.
+- [x] CSS declarations formatted one property per line.
+- [x] Existing landing-page translation key coverage and in-page anchors checked in the initial frontend suite.
 
-## Not yet verified in a real runtime
+## Implemented security controls to verify locally
 
-- [x] PHP lint passed in GitHub Actions CI (PHP 8.2).
-- [ ] Apache/XAMPP runtime and local page rendering.
-- [ ] Browser rendering on desktop, tablet and mobile.
-- [ ] Actual font loading when offline / online.
-- [ ] MySQL/MariaDB import against the owner's installed database version.
-- [ ] Keyboard and screen-reader walkthrough.
-- [ ] Lighthouse and performance measurements.
+- [x] Password hashing with Argon2id when available.
+- [x] Session ID regeneration after registration and login.
+- [x] HttpOnly and SameSite session cookies.
+- [x] CSRF checks for state-changing API routes.
+- [x] Server-side role checks and granular Admin permissions.
+- [x] Admin TOTP MFA with encrypted secrets.
+- [x] Login attempt rate limiting.
+- [x] PDO prepared statements.
+- [x] Client appointment ownership scoping.
+- [x] Barber-row transaction lock and overlap checks for booking.
+- [x] File signature validation and private media storage.
+- [x] SMS queued only after explicit Client consent.
 
-GitHub Actions successfully ran PHP syntax checks and the Node.js frontend smoke suite. Apache/XAMPP browser rendering and MySQL/MariaDB import still require local verification. No claim is made that the full site or database has been run end-to-end.
+## Manual checks still required
+
+- [ ] Import `database/schema.sql` into the owner's XAMPP MySQL/MariaDB version.
+- [ ] Configure local `.env` and APP_KEY.
+- [ ] Create the first Admin and enroll TOTP MFA.
+- [ ] Test registration, login, logout and account lockout behavior in a browser.
+- [ ] Create real services, Barber profiles and weekly schedules.
+- [ ] Test availability across days, breaks, time off and concurrent booking attempts.
+- [ ] Verify Admin permission restrictions with a non-super-admin account.
+- [ ] Test Community publishing, comments, reactions, reports and moderation.
+- [ ] Test valid and invalid media uploads and private storage behavior.
+- [ ] Test desktop, tablet, mobile, keyboard navigation and Arabic RTL on all account pages.
+- [ ] Configure and test Email/SMS notification workers with sandbox provider accounts.
+- [ ] Test database backup and restore.
+
+GitHub Actions validates syntax and smoke tests; it does not prove that Apache, MySQL, third-party notifications or the complete user journey work in the owner's local environment.
