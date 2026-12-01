@@ -14,6 +14,7 @@
 - Responsive desktop/mobile navigation with three-line hamburger and history-aware Back control.
 - EN / FR / AR language switching and RTL direction.
 - Scroll reveal, restrained CSS 3D composition, pointer tilt and reduced-motion support.
+- Supplied LAMARTI logo committed as an optimized WebP asset.
 - Initial relational schema blueprint added (not yet connected to application).
 - Local setup and architecture notes added.
 
@@ -31,7 +32,7 @@
 ## Known blockers / owner input needed later
 
 - Confirm the shop email and contact details; the current contact action opens a blank email composer until the real address is supplied.
-- Supply the approved logo as an image file so it can be committed under `public/assets/images/`.
+- Confirm whether the optimized supplied logo rendition is acceptable for the header/footer; the uploaded original can replace it if a higher-resolution asset is preferred.
 - Confirm service names, prices, durations, shop hours, holidays, timezone policy and Barber schedules.
 - Confirm booking confirmation/cancellation rules and Client registration verification.
 - Select notification providers and operational budget.
