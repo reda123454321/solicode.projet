@@ -37,6 +37,15 @@ CREATE TABLE IF NOT EXISTS admin_permissions (
     UNIQUE KEY uq_admin_permission_key (permission_key)
 ) ENGINE=InnoDB;
 
+INSERT IGNORE INTO admin_permissions (permission_key, description) VALUES
+    ('dashboard.view', 'View the Admin overview dashboard'),
+    ('appointments.view', 'View appointment records'),
+    ('appointments.manage', 'Confirm, complete or cancel appointments'),
+    ('services.manage', 'Create and maintain service catalog records'),
+    ('barbers.manage', 'Manage Barber profiles and schedules'),
+    ('community.moderate', 'Review and moderate Community content'),
+    ('media.manage', 'Upload and manage published media');
+
 CREATE TABLE IF NOT EXISTS admin_user_permissions (
     user_id BIGINT UNSIGNED NOT NULL,
     permission_id BIGINT UNSIGNED NOT NULL,
