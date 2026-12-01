@@ -1,65 +1,45 @@
 # Project status — LAMARTI COIFFURE
 
-**Current phase:** Phase 2 — public frontend refinement; next: backend foundation.
-**Branch:** `feature/lamarti-foundation`
-**Branch:** `feature/lamarti-foundation`
-**Last updated:** 2026-12-01
+**Branch:** `feature/lamarti-foundation`  
+**Last updated:** 2026-12-01  
+**Phase:** Full-stack development — core account, booking, Admin, Community and media slices implemented; integration and production hardening remain.
 
-## Completed in this slice
+## Implemented
 
-- Repository inspected; no existing LAMARTI application code was present.
-- Existing SOLICODE projects left untouched.
-- Initial XAMPP-compatible PHP/MySQL/vanilla frontend baseline documented.
-- Premium responsive landing page implemented.
-- Warm beige / white / rich gold visual system with editorial typography.
-- Refined brand palette tokens and contrast across navigation, buttons, cards, booking panel and footer.
-- Added learning-oriented comments to frontend JavaScript and PHP bootstrap sections.
-- Responsive desktop/mobile navigation with three-line hamburger and history-aware Back control.
-- EN / FR / AR language switching and RTL direction.
-- Scroll reveal, animated CSS 3D orbits, pointer tilt, moving brand marquee and reduced-motion support.
-- Keyboard skip link, visible focus styles and localized navigation labels.
-- Supplied LAMARTI logo committed as an optimized WebP asset.
-- Initial relational schema blueprint added.
-- Backend foundation added: private `.env` loading, PDO/MySQL connection factory, secure session lifecycle and CSRF token utilities.
-- PHP namespace autoloading wired through the application bootstrap.
-- Backend security smoke tests added to CI; full CI result is pending.
-- Local setup and architecture notes added.
+- Responsive public website with Beige / Gold / White styling.
+- CSS formatted vertically: each selector has its own block and each declaration its own line.
+- Supplied LAMARTI logo asset retained in the public assets folder.
+- English, French and Arabic landing-page translations with Arabic RTL behavior.
+- PHP bootstrap, private environment loading, PDO connection and namespace autoloading.
+- Client registration and sign-in with password hashing, session ID rotation and login rate limiting.
+- CSRF validation for state-changing API requests.
+- TOTP Admin MFA with encrypted secrets and CLI enrollment.
+- Server-side role checks and a CLI-only Admin creation process.
+- Client account page and appointment list.
+- Admin dashboard with appointment status management, service creation, Barber creation, working-hour and time-off forms.
+- Server-side availability calculation and booking creation with a Barber row lock, overlap checks and database transactions.
+- Cash-at-shop payment fields only.
+- Community feed, Client posts, comments, likes, reports and Admin moderation.
+- Admin media upload with MIME signature validation and private storage outside the public web root.
+- Media streaming endpoint and database metadata.
+- Expanded relational schema and CI syntax checks across PHP and JavaScript files.
 
-## Not yet implemented
+## Still required before production
 
-- Authentication flows, registration policy, password reset and Admin MFA.
-- Live database connection and schema import in the owner's XAMPP environment.
-- Real database connection and migrations.
-- Client and Admin dashboards / server-side RBAC.
-- Barber and service management.
-- Transaction-safe booking, schedule calculation and cancellation rules.
-- Email, In-App and SMS delivery.
-- Community backend, moderation and media upload pipeline.
-- Production deployment, monitoring, backups and automated test suite.
+- Run the latest branch locally in the owner's XAMPP environment and import the database.
+- Complete email verification and password reset workflows.
+- Complete granular Admin permission assignment and review all protected actions.
+- Implement notification workers and configure real Email/SMS providers; current notifications are queued only.
+- Add media transcoding, thumbnails, virus scanning, retention rules and CDN/object storage integration.
+- Add complete service/Barber editing and deletion workflows.
+- Confirm shop opening hours, holidays, cancellation/rescheduling rules, service catalog, prices and staff details.
+- Complete automated integration tests, browser tests and security review.
+- Configure production HTTPS, backups, monitoring, error handling and deployment.
 
-## Known blockers / owner input needed later
+## Local setup
 
-- Confirm the shop email and contact details; the current contact action opens a blank email composer until the real address is supplied.
-- Confirm whether the optimized supplied logo rendition is acceptable for the header/footer; the uploaded original can replace it if a higher-resolution asset is preferred.
-- Confirm service names, prices, durations, shop hours, holidays, timezone policy and Barber schedules.
-- Confirm booking confirmation/cancellation rules and Client registration verification.
-- Select notification providers and operational budget.
-
-## Next tasks
-
-1. Verify the updated public preview in XAMPP on desktop and mobile.
-2. Confirm the committed logo rendition matches the latest owner-supplied image; preserve the original artwork.
-3. Begin backend foundation: environment loading, PDO connection, secure sessions and CSRF utilities.
-4. Implement authentication and role/permission model before protected dashboards.
-5. Build the Admin foundation, then core services/Barber data and booking integrity.
-
-## Continuity rule
-
-Continue from this checkpoint. Do not regenerate the application or overwrite unrelated repository work.
+Follow [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md). Do not use production customer data or expose this development branch publicly.
 
 ## Verification
 
-- Static checks are recorded in [QA checklist](docs/QA_CHECKLIST.md).
-- JavaScript syntax, translation-key coverage, in-page anchors, CSS brace balance, RTL and reduced-motion hooks were checked.
-- GitHub Actions CI passed PHP syntax and Node.js frontend smoke tests.
-- Apache/XAMPP browser rendering and database import remain pending local verification.
+GitHub Actions has passed the earlier PHP/JavaScript syntax and smoke-test runs. The latest commits are being checked continuously. XAMPP, MySQL import and browser behavior still require local verification; no local server is controlled by this repository integration.
