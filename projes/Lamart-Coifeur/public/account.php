@@ -74,7 +74,8 @@ $pageTitle = 'Your account — LAMARTI COIFFURE';
                 <form class="app-form" id="booking-form">
                     <label>Service<select name="service_id" id="service-select" required><option value="">Loading services…</option></select></label>
                     <label>Barber<select name="barber_id" id="barber-select" required><option value="">Loading Barbers…</option></select></label>
-                    <label>Date and time<input name="starts_at" type="datetime-local" required></label>
+                    <label>Appointment date<input name="appointment_date" id="appointment-date" type="date" required></label>
+                    <label>Available time<select name="appointment_time" id="appointment-time" required><option value="">Choose Barber and service first</option></select></label>
                     <label>Note (optional)<textarea name="client_note" rows="3" maxlength="1000" placeholder="Anything we should know before your visit?"></textarea></label>
                     <button class="button button-gold" type="submit">Request appointment</button>
                 </form>
