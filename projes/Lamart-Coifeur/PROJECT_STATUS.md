@@ -19,7 +19,10 @@
 - Scroll reveal, animated CSS 3D orbits, pointer tilt, moving brand marquee and reduced-motion support.
 - Keyboard skip link, visible focus styles and localized navigation labels.
 - Supplied LAMARTI logo committed as an optimized WebP asset.
-- Initial relational schema blueprint added (not yet connected to application).
+- Initial relational schema blueprint added.
+- Backend foundation added: private `.env` loading, PDO/MySQL connection factory, secure session lifecycle and CSRF token utilities.
+- PHP namespace autoloading wired through the application bootstrap.
+- Backend security smoke tests added to CI; full CI result is pending.
 - Local setup and architecture notes added.
 
 ## Not yet implemented
