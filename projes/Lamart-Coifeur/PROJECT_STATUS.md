@@ -13,7 +13,8 @@
 - Black / ivory / gold visual system with editorial typography.
 - Responsive desktop/mobile navigation with three-line hamburger and history-aware Back control.
 - EN / FR / AR language switching and RTL direction.
-- Scroll reveal, restrained CSS 3D composition, pointer tilt and reduced-motion support.
+- Scroll reveal, animated CSS 3D orbits, pointer tilt, moving brand marquee and reduced-motion support.
+- Keyboard skip link, visible focus styles and localized navigation labels.
 - Supplied LAMARTI logo committed as an optimized WebP asset.
 - Initial relational schema blueprint added (not yet connected to application).
 - Local setup and architecture notes added.
