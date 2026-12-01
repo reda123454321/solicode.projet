@@ -23,7 +23,8 @@ if (!function_exists('sodium_crypto_secretbox')) {
     fwrite(STDERR, "The PHP sodium extension is required.\n");
     exit(1);
 }
-$password = readline('Temporary Admin password (min 14 characters): ');
+fwrite(STDOUT, 'Temporary Admin password (min 14 characters): ');
+$password = trim((string)fgets(STDIN));
 if (strlen($password) < 14) {
     fwrite(STDERR, "Password must contain at least 14 characters.\n");
     exit(1);
