@@ -39,6 +39,7 @@ $pageTitle = 'Your account — LAMARTI COIFFURE';
                 <form class="app-form" id="login-form">
                     <label>Email address<input name="email" type="email" autocomplete="email" maxlength="190" required></label>
                     <label>Password<input name="password" type="password" autocomplete="current-password" minlength="12" required></label>
+                    <label>Admin verification code (Admin accounts only)<input name="mfa_code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label>
                     <button class="button button-gold" type="submit">Sign in</button>
                 </form>
                 <form class="app-form" id="register-form" hidden>
