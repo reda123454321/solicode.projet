@@ -106,8 +106,9 @@ try {
         }
         $clear=db()->prepare('DELETE FROM login_attempts WHERE identity_hash=?');
         $clear->execute([$identityHash]);
+        if ($user['role']==='barber') respond(['ok'=>false,'message'=>'Barber profiles and schedules are managed by Admin; no separate Barber dashboard is provided.'],403);
         login_user($user);
-        respond(['ok'=>true,'message'=>'Signed in.','redirect'=>'?page=account']);
+        respond(['ok'=>true,'message'=>'Signed in.','redirect'=>$user['role']==='admin'?'?page=admin':'?page=account']);
     }
     if ($action === 'signout') {
         logout_user();
