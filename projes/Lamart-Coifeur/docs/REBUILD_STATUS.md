@@ -14,7 +14,7 @@ See `LAMARTI_COIFFURE_PRD.prd` and `LAMARTI_COIFFURE_ROADMAP.md`. These are the 
 - CSS declarations must remain vertical, one property per line, with comments for non-obvious code.
 
 ## Clean rebuild
-The previous application implementation was removed from this branch's project directory and replaced with a clean PHP/MySQL foundation. The original `feature/lamarti-foundation` branch is not merged and is not used by this rebuild.
+The previous application implementation was removed from this branch's project directory and replaced with a clean PHP/MySQL foundation. Both `feature/lamarti-rebuild` and `feature/lamarti-foundation` now point to the same clean rebuild commit, so the previously used branch name also contains the rebuilt project.
 
 ## Implemented in the initial rebuild commit
 - PHP bootstrap, environment loading, PDO MySQL connection, secure session cookies, CSRF token validation and baseline security headers.
