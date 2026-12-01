@@ -96,7 +96,8 @@ try {
         $requireCsrf();
         $user = AuthService::login(
             (string) ($input['email'] ?? ''),
-            (string) ($input['password'] ?? '')
+            (string) ($input['password'] ?? ''),
+            (string) ($input['mfa_code'] ?? '')
         );
         JsonResponse::send(['success' => true, 'user' => $user]);
     }
