@@ -39,7 +39,7 @@ See [Local setup](docs/LOCAL_SETUP.md).
 
 ## Brand
 
-Warm beige `#F7F3ED`, white `#FFFEFA`, and restrained black `#28231E`.
+Warm beige `#F5EFE5`, clean white `#FFFEFA`, and rich gold `#C49A45` with deep brown-black `#29231D` for contrast.
 Premium, realistic, refined visual identity with a light, warm and minimal palette. Supplied logo tagline: **Style · Élégance · Confiance**.
 
 ## Important scope boundaries
