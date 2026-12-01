@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Lamarti\\Security;
+namespace Lamarti\Security;
 
 /**
  * Centralizes secure cookie settings and session lifecycle operations.
