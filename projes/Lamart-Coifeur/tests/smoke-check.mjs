@@ -8,9 +8,10 @@ const css = fs.readFileSync('public/assets/css/app.css', 'utf8');
 for (const route of ['home','services','barbers','booking','community','media','about','contact','signin','signup','account','admin']) {
   assert.ok(page.includes("'" + route + "'"), 'Missing route: ' + route);
 }
-for (const action of ['booking','community','contact','signin','signup']) {
+for (const action of ['booking','community','contact']) {
   assert.ok(page.includes('data-form="' + action + '"'), 'Missing form: ' + action);
 }
+assert.ok(page.includes('data-form="<?= e($page) ?>"'), 'Missing dynamic auth form binding');
 assert.ok(page.includes('assets/images/lamarti-logo.webp'), 'Logo path missing');
 assert.ok(script.includes("document.querySelector('.nav')"), 'Mobile navigation selector missing');
 assert.ok(script.includes("document.querySelectorAll('[data-signout]')"), 'Sign-out selector missing');
