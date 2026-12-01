@@ -1,16 +1,16 @@
 :root {
-  --ink:#090909;
-  --ink-2:#11100e;
-  --panel:#151310;
-  --panel-2:#1c1914;
-  --ivory:#f5f1e8;
-  --muted:#aaa398;
-  --gold:#d4a64f;
-  --gold-bright:#edc77e;
-  --line:rgba(245,241,232,.13);
-  --serif:"Playfair Display",Georgia,serif;
-  --sans:"DM Sans",Arial,sans-serif;
-  --ease:cubic-bezier(.2,.75,.25,1);
+  --ink: #090909;
+  --ink-2: #11100e;
+  --panel: #151310;
+  --panel-2: #1c1914;
+  --ivory: #f5f1e8;
+  --muted: #aaa398;
+  --gold: #d4a64f;
+  --gold-bright: #edc77e;
+  --line: rgba(245,241,232,.13);
+  --serif: "Playfair Display",Georgia,serif;
+  --sans: "DM Sans",Arial,sans-serif;
+  --ease: cubic-bezier(.2,.75,.25,1);
   color-scheme:dark
 }
 
@@ -30,7 +30,7 @@ body {
   font-family:var(--sans);
   font-size:15px;
   line-height:1.65;
-  -webkit-font-smoothing:antialiased
+  -webkit-font-smoothing: antialiased;
 }
 
 body:before {
@@ -357,8 +357,8 @@ h1 em,.section-title em {
   place-items:center;
   perspective:1100px;
   transform-style:preserve-3d;
-  --rx:0deg;
-  --ry:0deg;
+  --rx: 0deg;
+  --ry: 0deg;
   transform:rotateX(var(--rx)) rotateY(var(--ry));
   transition:transform .2s ease-out
 }
@@ -1535,17 +1535,17 @@ html[dir=rtl] .history-back span:first-child {
 
 /* LAMARTI visual refresh — warm beige, white and restrained black */
 :root {
-  --ink:#24211e;
-  --ink-2:#302b26;
-  --panel:#fffefa;
-  --panel-2:#f4eee5;
-  --ivory:#28231e;
-  --muted:#766d63;
-  --gold:#b69a78;
-  --gold-bright:#8c7051;
-  --line:rgba(48,39,30,.13);
-  --serif:"Playfair Display",Georgia,serif;
-  --sans:"DM Sans",Arial,sans-serif;
+  --ink: #24211e;
+  --ink-2: #302b26;
+  --panel: #fffefa;
+  --panel-2: #f4eee5;
+  --ivory: #28231e;
+  --muted: #766d63;
+  --gold: #b69a78;
+  --gold-bright: #8c7051;
+  --line: rgba(48,39,30,.13);
+  --serif: "Playfair Display",Georgia,serif;
+  --sans: "DM Sans",Arial,sans-serif;
   color-scheme:light;
 }
 
