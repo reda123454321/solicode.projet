@@ -22,7 +22,7 @@ A PHP 8.2+, MySQL 8+/MariaDB, Apache/XAMPP full-stack barbershop platform.
 Do not expose `app/`, `database/`, `storage/`, or `.env` through the web server. The supplied root and public Apache rules help enforce this; production should use `public/` as document root.
 
 ## First Admin
-There is no public Admin registration. Create the first Admin using a secure CLI provisioning command after the account bootstrap module is installed. Never hard-code Admin credentials.
+There is no public Admin registration. After importing the schema and configuring `.env`, run from the project folder: `php bin/create-admin.php "Admin Name" admin@example.com`. The command creates an Admin and prints a one-time TOTP secret for an authenticator app. Keep the secret private. Admin sign-in requires the current 6-digit authenticator code. Never hard-code Admin credentials.
 
 ## Status
 This is a clean rebuild. Unresolved shop rules (hours, service catalog/prices/durations, cancellation window, booking horizon and auto-confirm vs Admin confirmation) must be configured with the owner before production use.
