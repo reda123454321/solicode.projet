@@ -22,10 +22,11 @@ try {
         $password = (string)($_POST['password'] ?? '');
         $phone = trim((string)($_POST['phone'] ?? ''));
         $language = (string)($_POST['language'] ?? 'fr');
+        $smsConsent = isset($_POST['sms_consent']) ? 1 : 0;
         if (mb_strlen($name) < 2 || !filter_var($email,FILTER_VALIDATE_EMAIL) || strlen($password) < 10) respond(['ok'=>false,'message'=>'Enter a valid name/email and a password of at least 10 characters.'],422);
         if (!in_array($language,['en','fr','ar'],true)) $language='fr';
-        $stmt = db()->prepare("INSERT INTO users (role,full_name,email,phone,password_hash,preferred_language) VALUES ('client',?,?,?,?,?)");
-        $stmt->execute([$name,$email,$phone ?: null,password_hash($password,PASSWORD_ARGON2ID),$language]);
+        $stmt = db()->prepare("INSERT INTO users (role,full_name,email,phone,password_hash,preferred_language,sms_consent) VALUES ('client',?,?,?,?,?,?)");
+        $stmt->execute([$name,$email,$phone ?: null,password_hash($password,PASSWORD_ARGON2ID),$language,$smsConsent]);
         $id=(int)db()->lastInsertId();
         login_user(['id'=>$id,'full_name'=>$name,'email'=>$email,'role'=>'client']);
         respond(['ok'=>true,'message'=>'Account created.','redirect'=>'?page=account']);
