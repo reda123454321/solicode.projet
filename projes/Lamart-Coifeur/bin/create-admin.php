@@ -35,7 +35,7 @@ try {
     $pdo = db();
     $pdo->beginTransaction();
     $stmt = $pdo->prepare("INSERT INTO users (role, full_name, email, password_hash, preferred_language) VALUES ('admin', ?, ?, ?, 'fr')");
-    $stmt->execute([$name, $email, password_hash($password, PASSWORD_ARGON2ID)]);
+    $stmt->execute([$name, $email, secure_password_hash($password)]);
     $id = (int)$pdo->lastInsertId();
     $mfa = $pdo->prepare('INSERT INTO admin_mfa (user_id, secret_nonce, secret_ciphertext, enabled) VALUES (?, ?, ?, 1)');
     $mfa->execute([$id, $nonce, $ciphertext]);
