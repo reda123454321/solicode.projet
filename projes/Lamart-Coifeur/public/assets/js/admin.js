@@ -236,14 +236,14 @@
                 option.dataset.superAdmin = admin.is_super_admin;
                 select.append(option);
             });
-            select.addEventListener('change', () => {
+            select.onchange = () => {
                 const selected = select.selectedOptions[0];
                 const keys = (selected?.dataset.permissions || '').split(',').filter(Boolean);
                 panel.querySelectorAll('input[name="permissions"]').forEach((checkbox) => {
                     checkbox.checked = Number(selected?.dataset.superAdmin) === 1 || keys.includes(checkbox.value);
                     checkbox.disabled = Number(selected?.dataset.superAdmin) === 1;
                 });
-            });
+            };
         } catch (error) {
             panel.hidden = true;
         }
