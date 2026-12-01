@@ -31,7 +31,7 @@ $pageDescription = 'A considered grooming experience. Discover the craft, meet t
         <a href="#experience" data-i18n="navExperience">The experience</a>
         <a href="#services" data-i18n="navServices">Services</a>
         <a href="#craft" data-i18n="navCraft">Our craft</a>
-        <a href="#community" data-i18n="navCommunity">Community</a>
+        <a href="community.php" data-i18n="navCommunity">Community</a>
       </nav>
       <div class="header-actions">
         <button class="history-back" id="history-back" type="button" aria-label="Back" disabled><span aria-hidden="true">←</span><span data-i18n="backLabel">Back</span></button>
@@ -48,7 +48,7 @@ $pageDescription = 'A considered grooming experience. Discover the craft, meet t
       <a href="#experience" data-i18n="navExperience">The experience</a>
       <a href="#services" data-i18n="navServices">Services</a>
       <a href="#craft" data-i18n="navCraft">Our craft</a>
-      <a href="#community" data-i18n="navCommunity">Community</a>
+      <a href="community.php" data-i18n="navCommunity">Community</a>
       <a href="#booking" data-i18n="bookVisit">Book a visit</a>
     </div>
 
