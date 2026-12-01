@@ -85,6 +85,10 @@ $pageTitle = 'Your account — LAMARTI COIFFURE';
                 <p class="app-note">Your request is pending until confirmed by the shop. No online payment is collected.</p>
             </section>
             <section class="app-card">
+                <div class="app-section-heading"><div><p class="eyebrow">UPDATES</p><h2>Notifications</h2></div></div>
+                <div class="notification-list" id="notification-list"><p>Loading notifications…</p></div>
+            </section>
+            <section class="app-card">
                 <div class="app-section-heading"><div><p class="eyebrow">YOUR VISITS</p><h2>Appointments</h2></div></div>
                 <div class="appointment-list" id="appointment-list"><p>Loading your appointments…</p></div>
             </section>
