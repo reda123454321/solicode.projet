@@ -415,3 +415,80 @@ When the owner sends **START**:
 
 **Current checkpoint:** Requirements approved; planning documents
 prepared; coding has not started.
+
+---
+
+## 9. Expanded planning decisions and scope register (2026-12-01)
+
+This section captures the detailed decisions discussed with the owner and distinguishes confirmed requirements from proposed items.
+
+### 9.1 Owner-confirmed decisions
+
+- Product/brand: **LAMARTI COIFFURE**.
+- Intended domain name supplied by owner: `Lamart-Coifeur.Com` (registration/DNS not verified).
+- Roles: **Client, Barber, Admin**.
+- Multiple independent Admin accounts are allowed.
+- No separate Barber dashboard; Admin manages Barbers.
+- Full online appointment booking.
+- Payment is cash at the shop only; no online payment or card collection.
+- Notifications: **Email, In-App, SMS**.
+- No loyalty/rewards system.
+- Full Community selected.
+- Media categories: **Photos, Before/After, Tutorials, Videos**.
+- Languages: **English, French, Arabic**.
+- Three-line hamburger menu opens on click.
+- A **Back** button with a left-pointing arrow is required.
+- Palette: Black `#090909`, Ivory `#F5F1E8`, Gold `#D4A64F`.
+- Visual style: premium, realistic, refined luxury; professional 3D effects and purposeful animations; gold used selectively for buttons and interactive accents.
+- Owner wants the build divided into manageable parts and resumed from the last verified checkpoint after interruptions, without rebuilding or losing progress.
+
+### 9.2 Full Community baseline
+
+Plan Community as a full platform feature, including posts, comments, likes/reactions, sharing, photo/video posts, reporting, Admin moderation/removal, and abuse/spam protection. Do not assume direct messages, stories, live streaming, or follower graphs are included unless separately approved.
+
+### 9.3 Candidate public page inventory discussed
+
+Keep these pages in the project plan: Home; Services/Pricing; Barbers; Booking; Community; Media Gallery; Tutorials; About; Contact; Client account/dashboard; Admin dashboard. This is the proposed sitemap discussed during planning; exact navigation labels, grouping, and every page's final content still require detailed UX review.
+
+### 9.4 Candidate Admin dashboard modules discussed
+
+Plan the Admin dashboard around these candidate sections:
+- Overview / statistics.
+- Clients.
+- Barbers and schedules.
+- Admin accounts and permissions.
+- Appointments.
+- Services and pricing.
+- Community moderation.
+- Media management.
+- Reviews/ratings (only if separately approved).
+- Security logs / audit history.
+- Website settings.
+
+The dashboard is central because Barbers have no separate dashboard. Multiple Admin accounts are supported, but the permission matrix and which Admin may create/manage other Admins remain open. No public Admin self-registration.
+
+### 9.5 Account model questions still open
+
+- Client open registration vs invitation/verification.
+- Whether Barbers need login accounts at all; Barber role remains in the approved role model, but no Barber dashboard is allowed.
+- Whether Admin creates all Barber profiles.
+- Secure bootstrap of the first Admin.
+- Admin permission tiers and account lifecycle.
+
+### 9.6 Logo / brand asset
+
+The owner supplied a logo image: black textured background, metallic gold crown and scissors, LAMARTI COIFFURE wordmark, tagline **“Style · Élégance · Confiance”**, and barber portrait/illustration. Use it as the primary visual reference without changing the brand mark. The image itself has not yet been uploaded into `assets/`.
+
+### 9.7 Proposed features — not confirmed
+
+Reviews/ratings, favorites, following Barbers, advanced search/filtering, offers/discounts, advanced customer analytics, shop map integration, and social features beyond the Full Community baseline are not individually approved. Keep them as proposals; do not silently implement them.
+
+### 9.8 Business rules and technical choices to resolve
+
+Confirm opening hours, shop timezone and closures; service catalog/prices/durations; Barber schedules; booking confirmation, cancellation, rescheduling, buffer and no-show rules; Barber selection/assignment; Community visibility and moderation; notification providers/templates/cost/consent; registration and Admin permission model; privacy/retention; and infrastructure choices. Choose the technical stack only after inspecting the actual repository.
+
+### 9.9 Continuity protocol
+
+Build in small parts, preserve existing work, and record the last verified checkpoint, completed work, tests, blockers, and next task. If interrupted by usage limits, resume from that checkpoint rather than starting over.
+
+**Implementation remains blocked until the owner explicitly says START.** On START, inspect the repository and existing code before modifying anything.
