@@ -349,13 +349,28 @@ try {
 
         $pdo = Connection::get();
         $pdo->beginTransaction();
-        $select = $pdo->prepare('SELECT status FROM appointments WHERE id = :id FOR UPDATE');
+        $select = $pdo->prepare('SELECT status, ends_at, client_id FROM appointments WHERE id = :id FOR UPDATE');
         $select->execute(['id' => $appointmentId]);
-        $oldStatus = $select->fetchColumn();
+        $appointment = $select->fetch(PDO::FETCH_ASSOC);
+        $oldStatus = $appointment['status'] ?? null;
 
         if (!$oldStatus) {
             $pdo->rollBack();
             JsonResponse::error('Appointment not found.', 404);
+        }
+
+        $allowedTransitions = [
+            'pending' => ['confirmed', 'cancelled'],
+            'confirmed' => ['completed', 'cancelled', 'no_show'],
+        ];
+        if (!in_array($newStatus, $allowedTransitions[$oldStatus] ?? [], true)) {
+            $pdo->rollBack();
+            JsonResponse::error('This appointment status transition is not allowed.', 409);
+        }
+
+        if ($newStatus === 'no_show' && new DateTimeImmutable($appointment['ends_at'] ?? 'now') > new DateTimeImmutable('now')) {
+            $pdo->rollBack();
+            JsonResponse::error('An appointment cannot be marked as no-show before its scheduled end.', 409);
         }
 
         $update = $pdo->prepare('UPDATE appointments SET status = :status WHERE id = :id');
