@@ -24,6 +24,8 @@ The previous application implementation was removed from this branch's project d
 - Encrypted Admin TOTP MFA and CLI-only provisioning for multiple Admin accounts.
 - Admin dashboard endpoints/UI for service creation and price/duration/active updates, Barber creation and weekly schedules/time off, appointment status management, Community moderation, media moderation and Contact message status.
 - Community comments, reactions, reports and share counters; safe media upload validation and controlled media streaming.
+- Server-calculated appointment availability slots; Clients can cancel their own pending requests.
+- Public Tutorials page and Client in-app notification inbox.
 - Client in-app notification inbox; booking creation and status changes queue Email/In-App and consented SMS records.
 - Contact form persistence.
 - Community text post submission with pending moderation.
@@ -34,7 +36,7 @@ The previous application implementation was removed from this branch's project d
 ## Not complete yet
 - Admin permission tiers and broader Admin account lifecycle management.
 - Community comment display, richer sharing UX and additional abuse/rate controls.
-- Booking slot discovery, permitted Client cancellation/rescheduling, and configurable booking policy.
+- Client rescheduling, booking policy configuration and additional appointment lifecycle rules.
 - Notification workers and real Email/SMS provider integration. Queue records alone do not mean delivery.
 - Email verification and password reset.
 - Migration tooling, automated integration/E2E tests, production setup, backups, monitoring and deployment.
