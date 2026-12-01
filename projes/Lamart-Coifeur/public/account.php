@@ -47,6 +47,7 @@ $pageTitle = 'Your account — LAMARTI COIFFURE';
                     <label>Email address<input name="email" type="email" autocomplete="email" maxlength="190" required></label>
                     <label>Phone (optional)<input name="phone" type="tel" autocomplete="tel" maxlength="32"></label>
                     <label>Password<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="200" required></label>
+                    <label class="checkbox-label"><input name="sms_consent" type="checkbox" value="1"> I agree to receive appointment updates by SMS (optional).</label>
                     <button class="button button-gold" type="submit">Create my account</button>
                 </form>
                 <p class="form-feedback" id="auth-feedback" role="status" aria-live="polite"></p>
