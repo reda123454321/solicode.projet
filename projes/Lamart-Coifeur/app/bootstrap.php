@@ -22,7 +22,7 @@ spl_autoload_register(static function (string $class): void {
     }
 
     $relativeClass = substr($class, strlen($prefix));
-    $file = LAMARTI_ROOT . '/app/' . str_replace('\\\\', '/', $relativeClass) . '.php';
+    $file = LAMARTI_ROOT . '/app/' . str_replace('\\', '/', $relativeClass) . '.php';
 
     if (is_file($file)) {
         require_once $file;
