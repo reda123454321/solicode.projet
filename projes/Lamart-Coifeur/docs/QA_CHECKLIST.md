@@ -21,11 +21,12 @@
 
 ## Not yet verified in a real runtime
 
-- [ ] PHP lint and Apache/XAMPP runtime.
+- [x] PHP lint passed in GitHub Actions CI (PHP 8.2).
+- [ ] Apache/XAMPP runtime and local page rendering.
 - [ ] Browser rendering on desktop, tablet and mobile.
 - [ ] Actual font loading when offline / online.
 - [ ] MySQL/MariaDB import against the owner's installed database version.
 - [ ] Keyboard and screen-reader walkthrough.
 - [ ] Lighthouse and performance measurements.
 
-The execution environment could access GitHub source files but could not clone the repository because DNS/network access to GitHub was unavailable. Therefore no claim is made that PHP, Apache, or the database has been run. Use the local setup instructions to perform these runtime checks.
+GitHub Actions successfully ran PHP syntax checks and the Node.js frontend smoke suite. Apache/XAMPP browser rendering and MySQL/MariaDB import still require local verification. No claim is made that the full site or database has been run end-to-end.
