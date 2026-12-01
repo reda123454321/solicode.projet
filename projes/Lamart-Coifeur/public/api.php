@@ -24,7 +24,7 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
 header('Cache-Control: no-store, private');
 
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
-$path = trim((string) (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/'), '/');
+$path = trim((string) ($_GET['route'] ?? (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/')), '/');
 $path = preg_replace('#^.*/api(?:\.php)?/?#', '', $path) ?? '';
 $input = json_decode((string) file_get_contents('php://input'), true);
 $input = is_array($input) ? $input : [];
