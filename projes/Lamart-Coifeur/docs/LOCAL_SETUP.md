@@ -18,7 +18,7 @@ The public landing page currently uses PHP only as a local server entry point; n
 3. Review `database/schema.sql` against your installed MySQL/MariaDB version.
 4. Import only into a local development database.
 
-Do not use real client data. Do not add credentials to Git. Database integration, migrations and environment loading are part of the backend phase.
+Do not use real client data. Do not add credentials to Git. The environment loader, PDO connection factory, secure session helper and CSRF utilities are now in place. The public landing page does not open a database connection yet; database-backed features will use the shared PDO connection.
 
 ## Brand asset
 
