@@ -1,43 +1,52 @@
 # LAMARTI COIFFURE
 
-Project workspace for the LAMARTI COIFFURE barbershop platform.
+Premium barbershop platform — project workspace.
 
 **Intended domain name:** `Lamart-Coifeur.Com` (owner-provided; registration/DNS not verified).
 
-## Source-of-truth documents
-- `docs/LAMARTI_COIFFURE_PRD.prd` — full product requirements, confirmed decisions, proposed items, unresolved decisions, security, performance, and acceptance criteria.
-- `docs/LAMARTI_COIFFURE_ROADMAP.md` — phased execution plan and planning decision register.
+## Current status
 
-Read both documents before making project changes. The expanded decision register records what the owner approved and clearly marks proposals and unresolved details.
+The first implementation slice is on branch `feature/lamarti-foundation`. It delivers a responsive public landing page and frontend design foundation. The transactional application is still under development.
 
-## Workspace
-- `assets/` — approved logo and media assets. The logo image was supplied in the planning conversation; its binary file still needs to be committed here.
-- `docs/` — PRD and roadmap.
-- `src/` — reserved for application source after the explicit START instruction.
+## Run the public preview
+
+Clone the repository into XAMPP `htdocs`, start Apache, then open:
+
+`http://localhost/solicode.projet/projes/Lamart-Coifeur/public/`
+
+See [Local setup](docs/LOCAL_SETUP.md).
+
+## Project structure
+
+- `public/` — public entry point, CSS and JavaScript.
+- `app/` — server bootstrap and shared application code.
+- `database/` — initial relational schema blueprint.
+- `docs/` — PRD, roadmap, architecture and setup.
+- `PROJECT_STATUS.md` — current verified checkpoint.
 
 ## Confirmed product decisions
-- Roles: Client, Barber, Admin.
-- Multiple Admin accounts.
-- Admin manages Barbers; no Barber dashboard.
+
+- Roles: Client, Barber, Admin; multiple Admin accounts.
+- Admin manages Barbers; no separate Barber dashboard.
 - Full online appointment booking.
-- Cash at the shop only; no online payment.
+- Payment in cash at the shop only; no online payments.
 - Notifications: Email, In-App, SMS.
 - Full Community.
 - Media: Photos, Before/After, Tutorials, Videos.
 - Languages: English, French, Arabic.
-- Three-line hamburger menu opens on click.
-- Back button with left arrow.
+- Three-line hamburger menu; Back control with left arrow.
 - No loyalty/rewards system.
 
 ## Brand
-- Black `#090909`
-- Ivory `#F5F1E8`
-- Gold `#D4A64F`
-- Premium, realistic, refined luxury barbershop identity.
-- Supplied logo tagline: **Style · Élégance · Confiance**.
 
-## Project rules
-- Do not start coding until the owner explicitly says **START**.
-- On START, inspect the existing repository and stack before implementation.
-- Build in manageable phases and resume from the last verified checkpoint; do not restart or discard existing work.
-- Keep unapproved suggestions separate from confirmed requirements.
+Black `#090909`, ivory `#F5F1E8`, gold `#D4A64F`.
+Premium, realistic, refined visual identity. Supplied logo tagline: **Style · Élégance · Confiance**.
+
+## Important scope boundaries
+
+- Reviews/ratings and other unconfirmed suggestions remain out of scope.
+- Shop services, prices, staff, schedule and contact details are not invented.
+- No online payment, no loyalty program and no Barber dashboard.
+- No secrets or production credentials in source control.
+
+Read [PRD](docs/LAMARTI_COIFFURE_PRD.prd), [Roadmap](docs/LAMARTI_COIFFURE_ROADMAP.md), [Architecture](docs/ARCHITECTURE.md), and [Project status](PROJECT_STATUS.md) before continuing.
