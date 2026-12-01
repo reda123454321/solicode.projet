@@ -1,6 +1,7 @@
 (() => {
   'use strict';
 
+  // Translation dictionaries keep all visible interface text in one place.
   const translations = {
     en: {
       announcement:'A better kind of appointment. A sharper kind of confidence.',backLabel:'Back',menuOpen:'Open navigation',menuClose:'Close navigation',
@@ -83,8 +84,10 @@
     }
   };
 
+  // Shared document references used by language, navigation and interaction controls.
   const root = document.documentElement;
   const languageButtons = document.querySelectorAll('[data-lang]');
+  // Apply the selected language, update page direction and refresh translated labels.
   const setLanguage = (language) => {
     const dictionary = translations[language] || translations.en;
     root.lang = language;
@@ -110,6 +113,7 @@
   setLanguage(savedLanguage);
   languageButtons.forEach((button) => button.addEventListener('click', () => setLanguage(button.dataset.lang)));
 
+  // Keep the Back control synchronized with the browser's actual navigation history.
   const historyBack = document.querySelector('#history-back');
   const syncBackButton = () => {
     historyBack.disabled = window.history.length <= 1;
@@ -121,6 +125,7 @@
   window.addEventListener('popstate', syncBackButton);
   syncBackButton();
 
+  // Mobile menu: open/close with the button and close after navigation or Escape.
   const menuButton = document.querySelector('.menu-toggle');
   const mobileMenu = document.querySelector('#mobile-menu');
   const closeMenu = () => {
@@ -137,6 +142,7 @@
   mobileMenu.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMenu(); });
 
+  // Reveal sections only when they enter the viewport; respect reduced-motion settings.
   if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const observer = new IntersectionObserver((entries, currentObserver) => {
       entries.forEach((entry) => {
@@ -151,6 +157,7 @@
     document.querySelectorAll('.reveal').forEach((element) => element.classList.add('is-visible'));
   }
 
+  // Add a subtle pointer tilt only on devices that support precise hover input.
   const tiltCard = document.querySelector('[data-tilt]');
   if (tiltCard && window.matchMedia('(hover:hover) and (pointer:fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     tiltCard.addEventListener('pointermove', (event) => {
