@@ -94,6 +94,26 @@ $csrfToken = Csrf::token();
             </section>
         </div>
         <section class="app-card">
+            <p class="eyebrow">MEDIA LIBRARY</p>
+            <h2>Publish media</h2>
+            <form class="app-form" id="media-form">
+                <label>Media category
+                    <select name="category" required>
+                        <option value="photo">Photo</option>
+                        <option value="before_after">Before / After</option>
+                        <option value="tutorial">Tutorial</option>
+                        <option value="video">Video</option>
+                    </select>
+                </label>
+                <label>Choose image or video
+                    <input name="media_file" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" required>
+                </label>
+                <button class="button button-gold" type="submit">Upload and publish</button>
+            </form>
+            <p class="form-feedback" id="media-feedback" role="status"></p>
+            <div class="admin-media-list" id="admin-media-list"></div>
+        </section>
+        <section class="app-card">
             <div class="app-section-heading"><div><p class="eyebrow">COMMUNITY</p><h2>Content moderation</h2></div></div>
             <div class="admin-moderation-list" id="admin-community-posts"><p>Loading community submissions…</p></div>
         </section>
