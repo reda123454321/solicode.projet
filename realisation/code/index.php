@@ -1,21 +1,7 @@
 
 <?php
-
-require_once "data.php";
-require_once "function.php";
-
-if (isset($_GET["id"])) {
-
-    $id = (int) $_GET["id"];
-
-    $product = getProductById($products, $id);
-
-} else {
-
-    $products = getProducts($products);
-
-}
-
+$json = file_get_contents("data.json");
+$products = json_decode($json, true);
 ?>
 
 <!DOCTYPE html>
@@ -47,95 +33,45 @@ if (isset($_GET["id"])) {
     </div>
 
     <header class="header">
-
-
     </header>
 
     <main class="main">
 
-        <?php if (isset($_GET["id"])) { ?>
+        <?php foreach ($products as $product) { ?>
 
-            <?php if (isset($product)) { ?>
+            <section class="card">
 
-                <section class="card">
+                <h3>
+                    <?= htmlspecialchars($product["category"] . " " . $product["name"]) ?>
+                </h3>
 
-                    <h3>
-                        <?= htmlspecialchars($product["category"] . " " . $product["name"]) ?>
-                    </h3>
+                <img
+                    src="<?= htmlspecialchars($product["image"]) ?>"
+                    alt="<?= htmlspecialchars($product["name"]) ?>"
+                >
 
-                    <img src="<?= htmlspecialchars($product["image"]) ?>" alt="">
+                <p>COLOR :</p>
 
-                    <p>COLOR :</p>
+                <button class="red">RED</button>
+                <button class="blue">BLUE</button>
+                <button class="black">BLACK</button>
+                <button class="gray">GRAY</button>
+                <button class="purple">PURPLE</button>
 
-                    <button class="red">RED</button>
-                    <button class="blue">BLUE</button>
-                    <button class="black">BLACK</button>
-                    <button class="gray">GRAY</button>
-                    <button class="purple">PURPLE</button>
+                <label>QUANTITY :</label>
 
-                    <label>QUANTITY :</label>
+                <button class="buttonplus">+</button>
+                <button class="buttonmoins">-</button>
 
-                    <button class="buttonplus">+</button>
-                    <button class="buttonmoins">-</button>
+                <p class="message"></p>
 
-                    <p class="message"></p>
+                <a href="" class="shopnow">SHOP NOW</a>
 
-                    <a href="" class="shopnow">SHOP NOW</a>
+                <br><br>
 
-                    <br><br>
+                <a href="">COPY INVITATION LINK</a>
 
-                    <a href="">COPY INVITATION LINK</a>
-
-                </section>
-
-                <a href="index.php">BACK TO PRODUCTS</a>
-
-            <?php } else { ?>
-
-                <h2>PRODUCT NOT FOUND</h2>
-
-                <a href="index.php">BACK TO HOME</a>
-
-            <?php } ?>
-
-        <?php } else { ?>
-
-            <?php foreach ($products as $product) { ?>
-
-                <section class="card">
-
-                    <h3>
-                        <?= htmlspecialchars($product["category"] . " " . $product["name"]) ?>
-                    </h3>
-
-                    <img src="<?= htmlspecialchars($product["image"]) ?>" alt="">
-
-                    <p>COLOR :</p>
-
-                    <button class="red">RED</button>
-                    <button class="blue">BLUE</button>
-                    <button class="black">BLACK</button>
-                    <button class="gray">GRAY</button>
-                    <button class="purple">PURPLE</button>
-
-                    <label>QUANTITY :</label>
-
-                    <button class="buttonplus">+</button>
-                    <button class="buttonmoins">-</button>
-
-                    <p class="message"></p>
-
-                    <a href="index.php?id=<?= $product["id"] ?>" class="shopnow">
-                        SHOP NOW
-                    </a>
-
-                    <br><br>
-
-                    <a href="">COPY INVITATION LINK</a>
-
-                </section>
-
-            <?php } ?>
+            </section>
 
         <?php } ?>
 
@@ -144,4 +80,5 @@ if (isset($_GET["id"])) {
     <script src="index.js"></script>
 
 </body>
+
 </html>
