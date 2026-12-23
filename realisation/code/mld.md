@@ -1,4 +1,4 @@
-# Structure MLD
+# LES ENTITES :
 
 # CLIENT
 - id_client (PK)
@@ -21,13 +21,13 @@
 
 # COMMANDE
 - id_commande (PK)
+- id_client (FK)
 - date_commande
 - statut
-- id_client (FK)
 
 # DETAIL_COMMANDE
 - id_detail (PK)
-- quantite
-- prix_unitaire
 - id_commande (FK)
 - id_produit (FK)
+- quantite
+- prix

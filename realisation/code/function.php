@@ -1,14 +1,18 @@
 
 <?php
 
-function getProducts($products) {
-    return $products;
-}
-
-function getProductById($products, $id) {
-
-    foreach ($products as $product) {
-    return $product;
+function get_products(){
+    $content=file_get_contents("data.json");
+    $data=json_decode($content, true);
+    return $data;
 };
+if($data===null){
+    return [];
 }
+else{
+    return $data;
+}
+
+
+
 ?>

@@ -37,7 +37,10 @@ $products = json_decode($json, true);
 
     <main class="main">
 
-        <?php foreach ($products as $product) { ?>
+        <?php
+        require_once "function.php";
+        $products= get_products();
+         foreach ($products as $product) { ?>
 
             <section class="card">
 

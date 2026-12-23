@@ -76,8 +76,10 @@
         </div>
         <section class="articles">
             <?php
-            require_once "data.php";
-             foreach($articles as $article): ?>
+            require_once "function.php";
+            $articles=get_articles();
+            foreach($articles as $article):
+            ?>
                 <div class="cards">
                     <img src="<?= htmlspecialchars($article["img"]); ?>" alt="article">
                     <h2><?= htmlspecialchars($article["title"]); ?></h2>
